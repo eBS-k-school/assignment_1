@@ -18,6 +18,7 @@ const editDialog = byId('edit-dialog');
 const editForm = byId('edit-form');
 const importFile = byId('import-file');
 const motion = createMotionSettings(byId('motion-toggle'));
+createJstClock(byId('jst-clock'), motion);
 createWaterTheme(byId('water-theme'), motion);
 const waterField = createWaterField(byId('water-field'), motion);
 const taskMotion = createTaskMotion(list, byId('scene-effects'), waterField, motion);

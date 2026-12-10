@@ -57,7 +57,7 @@ function createWaterField(canvas, motion) {
 
   function curve(x, depth) {
     const base = .61 - Math.sin(x * 2.98 - .24) * .26 + x * .04;
-    const swell = Math.sin(x * 5.4 + depth * 2.8 + time * .36) * .071;
+    const swell = Math.sin(x * 5.4 + depth * 2.8 + time * .36) * .083;
     const refraction = Math.sin(x * 10.5 - time * .52 + depth * 4.2) * (.016 + depth * .024);
     const drift = (lightY - .58) * .09 + (lightX - .46) * (x - .5) * .08;
     return height * (base + swell + refraction + drift + depth * depth * .68 - .26);
@@ -199,7 +199,7 @@ function createWaterField(canvas, motion) {
     ctx.globalCompositeOperation = 'screen';
     for (const wave of waves) {
       const progress = (time - wave.start) / 1.65;
-      const radius = 12 + Math.pow(progress, .73) * Math.max(width, height) * .58;
+      const radius = 12 + Math.pow(progress, .73) * Math.max(width, height) * .66;
       const opacity = (1 - progress) ** 2 * Math.min(.75, wave.strength * .49);
       const flash = ctx.createRadialGradient(wave.x, wave.y, 0, wave.x, wave.y, 130 + radius * .16);
       flash.addColorStop(0, '#9fffee7e');
@@ -225,11 +225,13 @@ function createWaterField(canvas, motion) {
   function tick(stamp) {
     frame = requestAnimationFrame(tick);
     const step = lastTime ? stamp - lastTime : 34;
-    if (step < 31) return;
+    if (step < (width >= 960 ? 14 : 29)) return;
     lastTime = stamp;
-    time += Math.min(step, 64) / 1000;
-    lightX += (aimX - lightX) * .095;
-    lightY += (aimY - lightY) * .095;
+    const delta = Math.min(step, 70) / 1000;
+    const ease = 1 - Math.exp(-delta * 3.6);
+    time += delta;
+    lightX += (aimX - lightX) * ease;
+    lightY += (aimY - lightY) * ease;
     while (waves.length && time - waves[0].start >= 1.65) waves.shift();
     paint();
   }

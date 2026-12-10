@@ -21,7 +21,7 @@ function createWaterGauge(canvas, percentage, motion) {
   function animate(time) {
     frame = requestAnimationFrame(animate);
     const elapsed = lastTime ? time - lastTime : 34;
-    if (elapsed < 30) return;
+    if (elapsed < (innerWidth >= 960 ? 14 : 29)) return;
     lastTime = time;
 
     const step = Math.min(elapsed, 68);
@@ -110,7 +110,7 @@ function createWaterGauge(canvas, percentage, motion) {
     if (next === target) return;
     percentage.textContent = Math.floor(completed * 100 / total) + '%';
     if (target === null || !flowing) level = next;
-    else surge = Math.min(1.65, .65 + Math.abs(next - target) * 2);
+    else surge = Math.min(1.9, .7 + Math.abs(next - target) * 2.5);
     if (flowing && hasNewCompletion) makeRipple(.62, .57, true);
     target = next;
     paint();

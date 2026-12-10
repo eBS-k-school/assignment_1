@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>水脈｜ToDo</title>
   <link rel="icon" href="image/notebook.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=theme-sync">
+  <link rel="stylesheet" href="style.css?v=tidal-clock">
   <script src="todo-data.js" defer></script>
-  <script src="scene-motion.js" defer></script>
-  <script src="water-field.js" defer></script>
+  <script src="scene-motion.js?v=tidal-clock" defer></script>
+  <script src="water-field.js?v=tidal-clock" defer></script>
   <script src="water-theme.js" defer></script>
-  <script src="water-gauge.js" defer></script>
-  <script src="script.js?v=theme-sync" defer></script>
+  <script src="water-gauge.js?v=tidal-clock" defer></script>
+  <script src="jst-clock.js" defer></script>
+  <script src="script.js?v=tidal-clock" defer></script>
 </head>
 <body>
   <canvas id="water-field" class="water-field" aria-hidden="true"></canvas>
@@ -21,6 +22,12 @@
     <header class="app-header">
       <div class="brand-mark" aria-hidden="true"></div>
       <span class="app-kind">ToDo</span>
+      <div class="jst-clock" id="jst-clock" hidden>
+        <span class="jst-dial" aria-hidden="true"><span class="jst-orbit"></span></span>
+        <span class="jst-label" id="jst-label">日本時間</span>
+        <time id="jst-time" aria-describedby="jst-label"><span class="jst-minutes"></span><span class="jst-seconds"></span></time>
+        <span class="jst-current" aria-hidden="true"><span class="jst-current-fill"></span></span>
+      </div>
       <details class="water-theme" id="water-theme">
         <summary>水の色</summary>
         <fieldset class="water-theme-panel">

@@ -103,10 +103,10 @@ function createTaskMotion(list, layer, field, motion) {
     layer.append(ring);
     const size = 1.15 + strength * .55;
     animate(ring, [
-      { transform: 'translate(-50%, -50%) scale(.06)', opacity: .98 },
-      { opacity: .68, offset: .24 },
-      { transform: 'translate(-50%, -50%) scale(' + size + ')', opacity: 0 },
-    ], { duration: 960, easing }, () => ring.remove());
+      { transform: 'translate(-50%, -50%) scale(.04, .08)', opacity: .94 },
+      { transform: 'translate(-50%, -50%) scale(' + size * .66 + ', ' + size * .53 + ')', opacity: .65, offset: .33 },
+      { transform: 'translate(-50%, -50%) scale(' + size + ', ' + size * .84 + ')', opacity: 0 },
+    ], { duration: 1060, easing }, () => ring.remove());
     field.impulse(x, y, strength);
   }
 
@@ -129,14 +129,22 @@ function createTaskMotion(list, layer, field, motion) {
     const endX = Math.min(maxX, end.left + half + 25);
     const endY = end.top + Math.min(end.height / 2, 29);
     const distance = Math.abs(endY - flight.y);
+    const arc = 62 + distance * .19;
     const x = Math.max(half, Math.min(maxX, flight.x + (endX - flight.x) * progress + curve * 37));
-    const y = Math.max(20, flight.y + (endY - flight.y) * progress - curve * (56 + distance * .17));
+    const y = Math.max(20, flight.y + (endY - flight.y) * progress - curve * arc);
     const scale = .89 + curve * .14 + progress * .07;
     const opacity = Math.min(1, (p + .07) * 8, (1.025 - p) * 14);
     flight.element.style.transform =
       'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%) rotate(' +
       (curve * -10) + 'deg) scale(' + scale + ')';
     flight.element.style.opacity = opacity;
+    const direction = Math.atan2(
+      (endY - flight.y) * curve / 2 - Math.cos(p * Math.PI) * arc,
+      (endX - flight.x) * curve / 2 + Math.cos(p * Math.PI) * 37,
+    );
+    flight.wake.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' +
+      direction + 'rad) translate(-100%,-50%) scaleX(' + (.48 + curve * .68) + ')';
+    flight.wake.style.opacity = curve * .86;
   }
 
   function updateFlights(time) {
@@ -153,6 +161,7 @@ function createTaskMotion(list, layer, field, motion) {
           glow(row);
         }
         flight.element.remove();
+        flight.wake.remove();
         flights.delete(id);
       } else {
         flightPosition(flight, end, progress);
@@ -173,8 +182,11 @@ function createTaskMotion(list, layer, field, motion) {
   function sendTask(id, text, source, destination) {
     const width = Math.min(292, source.width, document.documentElement.clientWidth - 28);
     const token = makeToken('task-flight', text, width);
+    const wake = document.createElement('span');
+    wake.className = 'flight-wake';
+    layer.insertBefore(wake, token);
     const flight = {
-      element: token, width,
+      element: token, wake, width,
       x: source.left + width / 2,
       y: source.top + source.height / 2,
       start: performance.now(),
@@ -182,6 +194,7 @@ function createTaskMotion(list, layer, field, motion) {
     if (flights.size >= 4) {
       const [oldId, old] = flights.entries().next().value;
       old.element.remove();
+      old.wake.remove();
       flights.delete(oldId);
     }
     flights.set(id, flight);
@@ -211,7 +224,12 @@ function createTaskMotion(list, layer, field, motion) {
         const dy = previous.rect.top - rect.top + snapshot.scrollY - scrollY +
           snapshot.listScroll - scroller.scrollTop;
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-          animate(row, [{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 460, easing });
+          const rebound = Math.max(-6, Math.min(6, -dy * .04));
+          animate(row, [
+            { translate: dx + 'px ' + dy + 'px', easing },
+            { offset: .79, translate: '0 ' + rebound + 'px', easing: 'ease-out' },
+            { translate: '0 0' },
+          ], { duration: Math.min(525, 390 + Math.abs(dy) * .3) });
         }
       } else if (intent) {
         animate(row, [
