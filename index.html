@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ToDo｜タスク管理</title>
+  <title>水脈｜ToDo</title>
   <link rel="icon" href="image/notebook.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="todo-data.js" defer></script>
+  <script src="water-gauge.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="app">
     <header class="app-header">
-      <img class="app-icon" src="image/notebook.svg" alt="" width="44" height="44">
-      <h1>ToDo</h1>
+      <div class="brand-mark" aria-hidden="true"></div>
+      <h1>水脈<span>ToDo</span></h1>
       <details class="backup">
         <summary>バックアップ</summary>
         <div class="backup-panel">
@@ -27,13 +28,19 @@
     </header>
 
     <section class="overview" aria-labelledby="overview-heading">
-      <div>
-        <h2 id="overview-heading">進捗</h2>
-        <p class="remaining">残り <strong id="remaining-count">0</strong> 件</p>
+      <div class="overview-content">
+        <h2 id="overview-heading">タスクの進捗</h2>
+        <p class="remaining"><span>残り</span><strong id="remaining-count">0</strong><span>件</span></p>
+        <div class="progress-group">
+          <label for="completion-progress" id="progress-label">完了 0 / 全 0 件</label>
+          <progress id="completion-progress" value="0" max="1"></progress>
+        </div>
       </div>
-      <div class="progress-group">
-        <label for="completion-progress" id="progress-label">完了 0 / 全 0 件</label>
-        <progress id="completion-progress" value="0" max="1"></progress>
+      <div class="water-visual" aria-hidden="true">
+        <div class="water-vessel">
+          <canvas id="water-gauge" width="640" height="640"></canvas>
+          <span id="water-percent">0%</span>
+        </div>
       </div>
     </section>
 

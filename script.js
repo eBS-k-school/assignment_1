@@ -14,6 +14,7 @@ const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const editDialog = byId('edit-dialog');
 const editForm = byId('edit-form');
 const importFile = byId('import-file');
+const updateWaterGauge = createWaterGauge(byId('water-gauge'), byId('water-percent'));
 
 let todos = [];
 let today = localDate();
@@ -145,6 +146,7 @@ function render() {
   const progress = byId('completion-progress');
   progress.max = counts.all || 1;
   progress.value = counts.completed;
+  updateWaterGauge(progress.value, progress.max);
 
   for (const button of filterButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
