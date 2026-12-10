@@ -12,6 +12,7 @@
 </head>
 <body>
   <main class="app">
+    <a class="skip-link" href="#todo-heading">タスク一覧へ移動</a>
     <header class="app-header">
       <div class="brand-mark" aria-hidden="true"></div>
       <h1>水脈<span>ToDo</span></h1>
@@ -27,87 +28,99 @@
       </details>
     </header>
 
-    <section class="overview" aria-labelledby="overview-heading">
-      <div class="overview-content">
-        <h2 id="overview-heading">タスクの進捗</h2>
-        <p class="remaining"><span>残り</span><strong id="remaining-count">0</strong><span>件</span></p>
-        <div class="progress-group">
-          <label for="completion-progress" id="progress-label">完了 0 / 全 0 件</label>
-          <progress id="completion-progress" value="0" max="1"></progress>
-        </div>
-      </div>
-      <div class="water-visual" aria-hidden="true">
-        <div class="water-vessel">
-          <canvas id="water-gauge" width="640" height="640"></canvas>
-          <span id="water-percent">0%</span>
-        </div>
-      </div>
-    </section>
-
     <p id="error-message" class="error" role="alert" hidden></p>
     <p id="announcement" class="sr-only" role="status"></p>
 
     <div class="workspace">
-      <section class="panel composer" aria-labelledby="create-heading">
-        <h2 id="create-heading">タスクを追加</h2>
-        <form id="todo-form">
-          <label for="todo-input">やること</label>
-          <input id="todo-input" name="text" type="text" maxlength="100" placeholder="例：レポートを提出する" required>
-          <div class="form-grid">
-            <label>締切
-              <input id="todo-due" name="dueDate" type="date" min="0001-01-01" max="9999-12-31">
-            </label>
-            <label>優先度
-              <select id="todo-priority" name="priority">
-                <option value="normal">普通</option>
-                <option value="high">高</option>
-                <option value="low">低</option>
-              </select>
-            </label>
+      <div class="stage">
+        <section class="overview" aria-labelledby="overview-heading">
+          <div class="overview-content">
+            <h2 id="overview-heading">タスクの進捗</h2>
+            <p class="remaining"><span>残り</span><strong id="remaining-count">0</strong><span>件</span></p>
+            <div class="progress-group">
+              <label for="completion-progress" id="progress-label">完了 0 / 全 0 件</label>
+              <progress id="completion-progress" value="0" max="1"></progress>
+            </div>
           </div>
-          <details id="extra-fields" class="extras">
-            <summary>分類・メモ</summary>
-            <label>分類
-              <input name="category" type="text" maxlength="30" list="categories" placeholder="例：授業">
-            </label>
-            <label>メモ
-              <textarea name="notes" maxlength="500" rows="3"></textarea>
-            </label>
-          </details>
-          <button type="submit" class="primary add-button">タスクを追加</button>
-          <p id="add-feedback" class="form-feedback" aria-hidden="true" hidden></p>
-        </form>
-      </section>
+          <div class="water-visual" aria-hidden="true">
+            <div class="water-vessel">
+              <canvas id="water-gauge" width="640" height="640"></canvas>
+              <span id="water-percent">0%</span>
+            </div>
+          </div>
+        </section>
+        <section class="composer" aria-labelledby="create-heading">
+          <h2 id="create-heading">タスクを追加</h2>
+          <form id="todo-form">
+            <div class="quick-entry">
+              <label for="todo-input" class="sr-only">やること</label>
+              <input id="todo-input" name="text" type="text" maxlength="100" placeholder="やることを入力" required>
+              <button type="submit" class="primary add-button">追加</button>
+            </div>
+            <details id="extra-fields" class="extras">
+              <summary>詳細を入力</summary>
+              <div class="composer-options">
+                <div class="form-grid">
+                  <label>締切
+                    <input id="todo-due" name="dueDate" type="date" min="0001-01-01" max="9999-12-31">
+                  </label>
+                  <label>優先度
+                    <select id="todo-priority" name="priority">
+                      <option value="normal">普通</option>
+                      <option value="high">高</option>
+                      <option value="low">低</option>
+                    </select>
+                  </label>
+                </div>
+                <label>分類
+                  <input name="category" type="text" maxlength="30" list="categories" placeholder="例：授業">
+                </label>
+                <label>メモ
+                  <textarea name="notes" maxlength="500" rows="2"></textarea>
+                </label>
+              </div>
+            </details>
+            <p id="add-feedback" class="form-feedback" aria-hidden="true" hidden></p>
+          </form>
+        </section>
+      </div>
 
-      <section class="panel tasks" aria-labelledby="todo-heading">
+      <section class="tasks" aria-labelledby="todo-heading">
         <div class="section-heading">
-          <h2 id="todo-heading">タスク一覧</h2>
+          <h2 id="todo-heading" tabindex="-1">タスク一覧</h2>
           <span id="result-count" class="secondary-text"></span>
         </div>
-        <div class="filters" role="group" aria-label="タスクの状態">
-          <button type="button" data-filter="all" aria-pressed="true">すべて</button>
-          <button type="button" data-filter="active" aria-pressed="false">未完了</button>
-          <button type="button" data-filter="today" aria-pressed="false">今日の締切 <span data-count="today">0</span></button>
-          <button type="button" data-filter="overdue" aria-pressed="false">期限超過 <span data-count="overdue">0</span></button>
-          <button type="button" data-filter="completed" aria-pressed="false">完了</button>
-        </div>
-        <div class="list-controls">
-          <label>検索
-            <input type="search" id="todo-search" placeholder="タスク・分類・メモ">
-          </label>
-          <label>分類
-            <select id="category-filter">
-              <option value="">すべての分類</option>
-            </select>
-          </label>
-          <label>並び順
-            <select id="sort-order">
-              <option value="due">締切が近い順</option>
-              <option value="priority">優先度が高い順</option>
-              <option value="newest">追加が新しい順</option>
-              <option value="oldest">追加が古い順</option>
-            </select>
-          </label>
+        <div class="task-toolbar">
+          <div class="filters" role="group" aria-label="タスクの状態">
+            <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+            <button type="button" data-filter="active" aria-pressed="false">未完了</button>
+            <button type="button" data-filter="today" aria-pressed="false">今日の締切 <span data-count="today">0</span></button>
+            <button type="button" data-filter="overdue" aria-pressed="false">期限超過 <span data-count="overdue">0</span></button>
+            <button type="button" data-filter="completed" aria-pressed="false">完了</button>
+          </div>
+          <div class="list-controls">
+            <label>検索
+              <input type="search" id="todo-search" placeholder="タスク・分類・メモ">
+            </label>
+            <details class="list-options" id="list-options" open>
+              <summary>分類・並び順<span id="list-option-summary"></span></summary>
+              <div class="list-option-fields">
+                <label>分類
+                  <select id="category-filter">
+                    <option value="">すべての分類</option>
+                  </select>
+                </label>
+                <label>並び順
+                  <select id="sort-order">
+                    <option value="due">締切が近い順</option>
+                    <option value="priority">優先度が高い順</option>
+                    <option value="newest">追加が新しい順</option>
+                    <option value="oldest">追加が古い順</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+          </div>
         </div>
 
         <div class="undo-strip" id="undo-strip" hidden>

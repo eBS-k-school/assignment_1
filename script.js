@@ -4,12 +4,15 @@ const {
 
 const byId = id => document.getElementById(id);
 const form = byId('todo-form');
+const extraFields = byId('extra-fields');
 const input = byId('todo-input');
 const list = byId('todo-list');
 const template = byId('todo-template');
 const search = byId('todo-search');
 const categoryFilter = byId('category-filter');
 const sortOrder = byId('sort-order');
+const listOptions = byId('list-options');
+const compactToolbar = window.matchMedia('(max-width: 36rem)');
 const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const editDialog = byId('edit-dialog');
 const editForm = byId('edit-form');
@@ -97,6 +100,8 @@ function updateCategories(categories) {
   if (selected && !categories.includes(selected)) filterOptions.push(option(selected));
   categoryFilter.replaceChildren(option('', 'すべての分類'), ...filterOptions);
   categoryFilter.value = selected;
+  listOptions.toggleAttribute('data-filtered', Boolean(selected));
+  byId('list-option-summary').textContent = selected ? '：' + selected : '';
 }
 
 function addTaskDetail(parent, text, variant, date) {
@@ -191,6 +196,10 @@ for (const taskForm of [form, editForm]) {
   title.addEventListener('input', () => title.setCustomValidity(''));
 }
 
+form.addEventListener('invalid', event => {
+  if (extraFields.contains(event.target)) extraFields.open = true;
+}, true);
+
 form.addEventListener('submit', event => {
   event.preventDefault();
   const fields = fieldsFrom(form);
@@ -201,7 +210,7 @@ form.addEventListener('submit', event => {
 
   if (!updateTasks(latest => [...latest, { id, ...fields, completed: false }])) return;
   form.reset();
-  byId('extra-fields').open = false;
+  extraFields.open = false;
   input.focus();
   const message = listControl(id, 'check')
     ? 'タスクを追加しました。'
@@ -386,6 +395,13 @@ importFile.addEventListener('change', async () => {
     importButton.disabled = false;
   }
 });
+
+function updateToolbar() {
+  listOptions.open = !compactToolbar.matches;
+}
+
+compactToolbar.addEventListener('change', updateToolbar);
+updateToolbar();
 
 function refreshDate() {
   if (localDate() !== today) render();
