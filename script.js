@@ -20,7 +20,7 @@ const importFile = byId('import-file');
 const motion = createMotionSettings(byId('motion-toggle'));
 createJstClock(byId('jst-clock'), motion);
 createWaterTheme(byId('water-theme'), motion);
-const waterField = createWaterField(byId('water-field'), motion);
+const waterField = createWaterField(byId('water-field'), motion, byId('show-fish'), byId('water-gauge'));
 const taskMotion = createTaskMotion(list, byId('scene-effects'), waterField, motion);
 const updateWaterGauge = createWaterGauge(byId('water-gauge'), byId('water-percent'), motion);
 

@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>水脈｜ToDo</title>
   <link rel="icon" href="image/notebook.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=tidal-clock">
+  <link rel="stylesheet" href="style.css?v=fish-schools">
   <script src="todo-data.js" defer></script>
   <script src="scene-motion.js?v=tidal-clock" defer></script>
-  <script src="water-field.js?v=tidal-clock" defer></script>
+  <script src="fish-schools.js" defer></script>
+  <script src="water-field.js?v=fish-schools" defer></script>
   <script src="water-theme.js" defer></script>
   <script src="water-gauge.js?v=tidal-clock" defer></script>
   <script src="jst-clock.js" defer></script>
-  <script src="script.js?v=tidal-clock" defer></script>
+  <script src="script.js?v=fish-schools" defer></script>
 </head>
 <body>
   <canvas id="water-field" class="water-field" aria-hidden="true"></canvas>
@@ -29,16 +30,19 @@
         <span class="jst-current" aria-hidden="true"><span class="jst-current-fill"></span></span>
       </div>
       <details class="water-theme" id="water-theme">
-        <summary>水の色</summary>
-        <fieldset class="water-theme-panel">
-          <legend class="sr-only">水の配色</legend>
-          <label class="water-theme-choice"><input type="radio" name="water-theme" value="blue" checked><span class="theme-swatch" aria-hidden="true"></span>青</label>
-          <label class="water-theme-choice"><input type="radio" name="water-theme" value="jade"><span class="theme-swatch" aria-hidden="true"></span>翡翠</label>
-          <label class="water-theme-choice"><input type="radio" name="water-theme" value="violet"><span class="theme-swatch" aria-hidden="true"></span>紫</label>
-          <label class="water-theme-choice"><input type="radio" name="water-theme" value="amber"><span class="theme-swatch" aria-hidden="true"></span>琥珀</label>
-          <label class="water-theme-choice"><input type="radio" name="water-theme" value="drift"><span class="theme-swatch" aria-hidden="true"></span>ゆっくり巡る</label>
-          <p class="water-theme-paused" hidden>動きの設定に合わせて停止中です。</p>
-        </fieldset>
+        <summary>描画設定</summary>
+        <div class="water-theme-panel">
+          <fieldset class="water-theme-swatches">
+            <legend>水の色</legend>
+            <label class="water-theme-choice"><input type="radio" name="water-theme" value="blue" checked><span class="theme-swatch" aria-hidden="true"></span>青</label>
+            <label class="water-theme-choice"><input type="radio" name="water-theme" value="jade"><span class="theme-swatch" aria-hidden="true"></span>翡翠</label>
+            <label class="water-theme-choice"><input type="radio" name="water-theme" value="violet"><span class="theme-swatch" aria-hidden="true"></span>紫</label>
+            <label class="water-theme-choice"><input type="radio" name="water-theme" value="amber"><span class="theme-swatch" aria-hidden="true"></span>琥珀</label>
+            <label class="water-theme-choice"><input type="radio" name="water-theme" value="drift"><span class="theme-swatch" aria-hidden="true"></span>ゆっくり巡る</label>
+            <p class="water-theme-paused" hidden>動きの設定に合わせて停止中です。</p>
+          </fieldset>
+          <label class="water-theme-choice fish-option"><input type="checkbox" id="show-fish" checked>魚の群れを表示</label>
+        </div>
       </details>
       <button type="button" class="motion-toggle" id="motion-toggle" aria-label="水面とタスクの演出" aria-pressed="false" hidden>演出</button>
       <details class="backup">

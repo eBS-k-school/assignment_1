@@ -1,6 +1,15 @@
-function createWaterField(canvas, motion) {
+function createWaterField(canvas, motion, fishToggle, gauge) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return { impulse() {} };
+
+  const fishStorageKey = 'class-todo-fish-visible';
+  const schools = createFishSchools();
+  const overview = document.querySelector('.overview');
+  try {
+    fishToggle.checked = localStorage.getItem(fishStorageKey) !== 'false';
+  } catch {
+    // The current setting still applies when storage is unavailable.
+  }
 
   const waves = [];
   let width = 0;
@@ -161,7 +170,7 @@ function createWaterField(canvas, motion) {
     ctx.globalAlpha = 1;
   }
 
-  function paint() {
+  function paint(delta = 0) {
     if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
 
@@ -173,6 +182,11 @@ function createWaterField(canvas, motion) {
     glow.addColorStop(1, '#3975a900');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
+
+    if (fishToggle.checked) {
+      schools.update(width, height, time, delta);
+      schools.draw(ctx, false);
+    }
 
     ctx.fillStyle = ribbon;
     for (const [depth, thickness, alpha] of [[.29, .19, .38], [.54, .17, .82], [.77, .16, .45], [.94, .13, .34]]) {
@@ -196,6 +210,7 @@ function createWaterField(canvas, motion) {
 
     paintDrift();
     paintBubbles();
+    if (fishToggle.checked) schools.draw(ctx, true);
     ctx.globalCompositeOperation = 'screen';
     for (const wave of waves) {
       const progress = (time - wave.start) / 1.65;
@@ -233,7 +248,7 @@ function createWaterField(canvas, motion) {
     lightX += (aimX - lightX) * ease;
     lightY += (aimY - lightY) * ease;
     while (waves.length && time - waves[0].start >= 1.65) waves.shift();
-    paint();
+    paint(delta);
   }
 
   function impulse(x, y, strength = 1) {
@@ -242,15 +257,35 @@ function createWaterField(canvas, motion) {
     waves.push({ x, y, strength, start: time });
   }
 
+  fishToggle.addEventListener('change', () => {
+    try {
+      localStorage.setItem(fishStorageKey, String(fishToggle.checked));
+    } catch {
+      // The current setting still applies when storage is unavailable.
+    }
+    paint();
+  });
+
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', event => {
     if (!motion.active || !width || !height || event.pointerType === 'touch') return;
     aimX = event.clientX / width;
     aimY = event.clientY / height;
   }, { passive: true });
-  document.querySelector('.overview').addEventListener('pointerdown', event => {
+  overview.addEventListener('pointerdown', event => {
     if (event.isPrimary && event.button === 0) impulse(event.clientX, event.clientY, .85);
   });
+  window.addEventListener('pointerdown', event => {
+    if (!motion.active || !fishToggle.checked || !width || !height || !event.isPrimary || event.button !== 0) return;
+    const { clientX: x, clientY: y, target } = event;
+    if (target.closest('button, input, select, textarea, a, summary, label, dialog, .water-theme-panel, .backup-panel, .todo-item, .composer, .task-toolbar, .undo-strip')) return;
+    const orb = gauge.getBoundingClientRect();
+    const orbDistance = Math.hypot(x - orb.left - orb.width / 2, y - orb.top - orb.height / 2);
+    // The opaque sphere occupies 130 units of the gauge's 320-unit drawing area.
+    if (orbDistance < orb.width * (130 / 320)) return;
+    const hit = schools.scatter(x, y, event.pointerType === 'touch' ? 32 : 24);
+    if (hit && !overview.contains(target)) impulse(x, y, .55);
+  }, { passive: true });
   resize();
 
   motion.subscribe(() => {
