@@ -3,33 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ToDo</title>
+  <title>ToDo｜タスク管理</title>
+  <link rel="icon" href="image/notebook.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script src="todo-data.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="app">
     <header class="app-header">
-      <img class="app-icon" src="image/notebook.svg" alt="メモ帳">
+      <img class="app-icon" src="image/notebook.svg" alt="" width="44" height="44">
       <h1>ToDo</h1>
+      <details class="backup">
+        <summary>バックアップ</summary>
+        <div class="backup-panel">
+          <button type="button" id="export-button">JSONを書き出す</button>
+          <button type="button" id="import-button">JSONを読み込む</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <p>読み込み時は新しいタスクを追加し、同じIDのタスクは現在の内容を保持します。</p>
+          <p id="backup-feedback" class="form-feedback" hidden></p>
+        </div>
+      </details>
     </header>
 
-    <form id="todo-form" class="todo-form">
-      <label for="todo-input">やること</label>
-      <div class="form-row">
-        <input id="todo-input" type="text" maxlength="100" required>
-        <button type="submit">追加</button>
+    <section class="overview" aria-labelledby="overview-heading">
+      <div>
+        <h2 id="overview-heading">進捗</h2>
+        <p class="remaining">残り <strong id="remaining-count">0</strong> 件</p>
       </div>
-    </form>
-
-    <section class="todo-section" aria-labelledby="todo-heading">
-      <div class="section-heading">
-        <h2 id="todo-heading">一覧</h2>
+      <div class="progress-group">
+        <label for="completion-progress" id="progress-label">完了 0 / 全 0 件</label>
+        <progress id="completion-progress" value="0" max="1"></progress>
       </div>
-      <ul id="todo-list" class="todo-list"></ul>
-      <p id="empty-message" class="empty-message">ToDoはありません。</p>
     </section>
+
+    <p id="error-message" class="error" role="alert" hidden></p>
+    <p id="announcement" class="sr-only" role="status"></p>
+
+    <div class="workspace">
+      <section class="panel composer" aria-labelledby="create-heading">
+        <h2 id="create-heading">タスクを追加</h2>
+        <form id="todo-form">
+          <label for="todo-input">やること</label>
+          <input id="todo-input" name="text" type="text" maxlength="100" placeholder="例：レポートを提出する" required>
+          <div class="form-grid">
+            <label>締切
+              <input id="todo-due" name="dueDate" type="date" min="0001-01-01" max="9999-12-31">
+            </label>
+            <label>優先度
+              <select id="todo-priority" name="priority">
+                <option value="normal">普通</option>
+                <option value="high">高</option>
+                <option value="low">低</option>
+              </select>
+            </label>
+          </div>
+          <details id="extra-fields" class="extras">
+            <summary>分類・メモ</summary>
+            <label>分類
+              <input name="category" type="text" maxlength="30" list="categories" placeholder="例：授業">
+            </label>
+            <label>メモ
+              <textarea name="notes" maxlength="500" rows="3"></textarea>
+            </label>
+          </details>
+          <button type="submit" class="primary add-button">タスクを追加</button>
+          <p id="add-feedback" class="form-feedback" aria-hidden="true" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel tasks" aria-labelledby="todo-heading">
+        <div class="section-heading">
+          <h2 id="todo-heading">タスク一覧</h2>
+          <span id="result-count" class="secondary-text"></span>
+        </div>
+        <div class="filters" role="group" aria-label="タスクの状態">
+          <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+          <button type="button" data-filter="active" aria-pressed="false">未完了</button>
+          <button type="button" data-filter="today" aria-pressed="false">今日の締切 <span data-count="today">0</span></button>
+          <button type="button" data-filter="overdue" aria-pressed="false">期限超過 <span data-count="overdue">0</span></button>
+          <button type="button" data-filter="completed" aria-pressed="false">完了</button>
+        </div>
+        <div class="list-controls">
+          <label>検索
+            <input type="search" id="todo-search" placeholder="タスク・分類・メモ">
+          </label>
+          <label>分類
+            <select id="category-filter">
+              <option value="">すべての分類</option>
+            </select>
+          </label>
+          <label>並び順
+            <select id="sort-order">
+              <option value="due">締切が近い順</option>
+              <option value="priority">優先度が高い順</option>
+              <option value="newest">追加が新しい順</option>
+              <option value="oldest">追加が古い順</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="undo-strip" id="undo-strip" hidden>
+          <span id="undo-message"></span>
+          <button type="button" id="undo-button">元に戻す</button>
+          <button type="button" id="dismiss-undo" aria-label="取り消しの案内を閉じる">閉じる</button>
+        </div>
+        <ul id="todo-list" class="todo-list" role="list"></ul>
+        <div id="empty-state" class="empty-state">
+          <p id="empty-message">ToDoはありません。タスクを追加するとここに表示されます。</p>
+          <button id="reset-filters" type="button" hidden>絞り込みを解除</button>
+        </div>
+        <div class="list-footer">
+          <button type="button" id="clear-completed" class="text-button" disabled>完了済みをすべて削除</button>
+        </div>
+      </section>
+    </div>
+
     <footer>データはこのブラウザに保存されます。</footer>
   </main>
+
+  <datalist id="categories"></datalist>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-heading">
+    <form id="edit-form">
+      <h2 id="edit-heading">タスクを編集</h2>
+      <label for="edit-text">やること</label>
+      <input id="edit-text" name="text" type="text" maxlength="100" required autofocus>
+      <div class="form-grid">
+        <label>締切
+          <input name="dueDate" type="date" min="0001-01-01" max="9999-12-31">
+        </label>
+        <label>優先度
+          <select name="priority">
+            <option value="normal">普通</option>
+            <option value="high">高</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+      </div>
+      <label>分類
+        <input name="category" type="text" maxlength="30" list="categories">
+      </label>
+      <label>メモ
+        <textarea name="notes" maxlength="500" rows="4"></textarea>
+      </label>
+      <p id="edit-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel-edit" type="button">キャンセル</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="todo-template">
+    <li class="todo-item">
+      <label class="todo-label">
+        <input type="checkbox" data-action="check">
+        <span class="todo-text"></span>
+      </label>
+      <div class="todo-meta"></div>
+      <p class="todo-notes" hidden></p>
+      <div class="todo-actions">
+        <button type="button" class="edit-button" data-action="edit">編集</button>
+        <button type="button" class="delete-button" data-action="delete">削除</button>
+      </div>
+    </li>
+  </template>
 </body>
 </html>
