@@ -187,11 +187,12 @@
 
   <template id="todo-template">
     <li class="todo-item">
+      <span class="task-surface" aria-hidden="true"></span>
       <span class="row-sheen" aria-hidden="true"><span></span></span>
-      <label class="todo-label">
+      <div class="todo-label">
         <input type="checkbox" data-action="check">
         <span class="todo-text"></span>
-      </label>
+      </div>
       <div class="todo-meta"></div>
       <p class="todo-notes" hidden></p>
       <div class="todo-actions">

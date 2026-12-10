@@ -7,6 +7,8 @@ function createWaterField(canvas, motion) {
   let height = 0;
   let ink;
   let ribbon;
+  let surface;
+  let surfaceInk;
   let frame = 0;
   let lastTime = 0;
   let time = 0;
@@ -37,6 +39,19 @@ function createWaterField(canvas, motion) {
     ribbon.addColorStop(.46, '#396cd659');
     ribbon.addColorStop(.72, '#5d5bea42');
     ribbon.addColorStop(1, '#5760af00');
+
+    surface = ctx.createLinearGradient(0, 0, 0, height * .53);
+    surface.addColorStop(0, '#369eac69');
+    surface.addColorStop(.22, '#1c74936a');
+    surface.addColorStop(.66, '#25548231');
+    surface.addColorStop(1, '#25548200');
+
+    surfaceInk = ctx.createLinearGradient(0, 0, width, height * .13);
+    surfaceInk.addColorStop(0, '#56c7e126');
+    surfaceInk.addColorStop(.23, '#adfff0b5');
+    surfaceInk.addColorStop(.47, '#75ddec76');
+    surfaceInk.addColorStop(.75, '#74a8d557');
+    surfaceInk.addColorStop(1, '#6fc7df1a');
     paint();
   }
 
@@ -57,6 +72,66 @@ function createWaterField(canvas, motion) {
       if (index === 0 && !inverted) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
+  }
+
+  function paintSurfaceLight() {
+    ctx.fillStyle = surface;
+    ctx.fillRect(0, 0, width, height * .53);
+
+    // Soft shafts diverge from the rippling surface and lose contrast with depth.
+    for (let ray = 0; ray < 6; ray++) {
+      const x = width * (.12 + ray * .128 + (lightX - .5) * .1);
+      const drift = Math.sin(time * .34 + ray * 1.7);
+      ctx.save();
+      ctx.translate(x, -height * .07);
+      ctx.rotate(-.24 + ray * .069 + drift * .042);
+      ctx.scale(Math.max(24, width * (.04 + ray % 3 * .016)), height * (.45 + ray % 3 * .12));
+      const beam = ctx.createRadialGradient(0, .19, 0, 0, .19, 1.03);
+      beam.addColorStop(0, '#94fff2a1');
+      beam.addColorStop(.3, '#62d3eb67');
+      beam.addColorStop(.65, '#4aa6d220');
+      beam.addColorStop(1, '#4aa6d200');
+      ctx.fillStyle = beam;
+      ctx.globalAlpha = .46 + drift * .095;
+      ctx.fillRect(-1.08, -.86, 2.16, 2.16);
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = surfaceInk;
+    for (let line = 0; line < 16; line++) {
+      const distance = line / 15;
+      ctx.beginPath();
+      for (let sample = 0; sample <= 64; sample++) {
+        const x = sample / 64;
+        const y = distance ** 1.55 * .205 - .035 +
+          Math.sin(x * 21 + distance * 8 - time * .87) * (.008 + distance * .011) +
+          Math.sin(x * 39 - distance * 8.8 + time * .51) * .008;
+        if (sample === 0) ctx.moveTo(0, y * height);
+        else ctx.lineTo(x * width, y * height);
+      }
+      ctx.lineWidth = line % 4 === 0 ? 1.35 : .65;
+      ctx.globalAlpha = (1 - distance * .87) * (line % 4 === 0 ? .82 : .43);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function paintDrift() {
+    const narrow = width < 680;
+    ctx.fillStyle = '#c5fff1';
+    for (let grain = 0; grain < (narrow ? 24 : 42); grain++) {
+      const near = grain % 6 === 0;
+      const rise = (grain * .618033 + time * (near ? .019 : .009)) % 1;
+      const x = width * ((grain * 73 % 113) / 113) +
+        Math.sin(time * .49 + grain * 2.4) * (near ? 12 : 5) + (lightX - .5) * (near ? 24 : 7);
+      const y = height * (1.03 - rise);
+      const radius = (near ? 1.15 : .52) + grain % 4 * .15;
+      ctx.globalAlpha = Math.sin(Math.PI * rise) * (near ? .5 : .26);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   function paintBubbles() {
@@ -90,6 +165,8 @@ function createWaterField(canvas, motion) {
     if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
 
+    paintSurfaceLight();
+
     const glow = ctx.createRadialGradient(lightX * width, lightY * height, 0, lightX * width, lightY * height, width * .42);
     glow.addColorStop(0, '#47d2cf3b');
     glow.addColorStop(.43, '#3b8ccc23');
@@ -117,6 +194,7 @@ function createWaterField(canvas, motion) {
       ctx.stroke();
     }
 
+    paintDrift();
     paintBubbles();
     ctx.globalCompositeOperation = 'screen';
     for (const wave of waves) {

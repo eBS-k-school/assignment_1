@@ -121,7 +121,9 @@ function taskElement(task) {
   const deadline = deadlineStatus(task, today);
   item.dataset.id = task.id;
   item.classList.toggle('completed', task.completed);
-  item.querySelector('[data-action="check"]').checked = task.completed;
+  const check = item.querySelector('[data-action="check"]');
+  check.checked = task.completed;
+  check.setAttribute('aria-label', task.text);
   item.querySelector('.todo-text').textContent = task.text;
   item.querySelector('.edit-button').setAttribute('aria-label', '編集：' + task.text);
   item.querySelector('.delete-button').setAttribute('aria-label', '削除：' + task.text);
@@ -139,6 +141,7 @@ function taskElement(task) {
       item.dataset.deadline = urgency;
       item.style.setProperty('--deadline-wash', `hsl(${hue} 90% 57% / ${.08 + strength * .32})`);
       item.style.setProperty('--deadline-glint', `hsl(${hue - 7} 96% 80% / ${.04 + strength * .21})`);
+      item.style.setProperty('--deadline-tint', `hsl(356 87% 69% / ${.27 * strength ** 2})`);
       item.style.setProperty('--deadline-ink', `hsl(${hue} 88% ${83 + Math.round(10 * strength)}%)`);
       const hint = { overdue: '期限超過', today: '今日が締切', near: `締切まであと${days}日` }[urgency];
       time.setAttribute('aria-label', `${date}（${hint}）`);

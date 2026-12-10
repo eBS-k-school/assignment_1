@@ -25,12 +25,19 @@ body {
   min-height: 100dvh;
   margin: 0;
   color: var(--text);
+  -webkit-user-select: none;
+  user-select: none;
   background:
     radial-gradient(ellipse at 13% 44%, #113744 0%, transparent 48%),
     radial-gradient(ellipse at 62% 87%, #161e43 0%, transparent 65%),
     radial-gradient(ellipse at 90% 4%, #132739 0%, transparent 59%),
     var(--deep);
   background-attachment: fixed;
+}
+
+:is(input:not([type=checkbox]), textarea, .todo-text, .todo-notes, .todo-meta) {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 h1, h2, p { margin: 0; }
@@ -616,19 +623,20 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   transform: skewY(-2deg);
   background:
     radial-gradient(ellipse 40% 15% at 43% 55%, var(--deadline-glint), transparent 98%),
+    radial-gradient(ellipse 20% 24% at 78% 75%, var(--deadline-tint), transparent 98%),
     radial-gradient(ellipse 36% 28% at 53% 65%, var(--deadline-wash), transparent 98%),
     radial-gradient(ellipse 47% 54% at 48% 52%, var(--deadline-wash), transparent 98%);
 }
 .todo-item[data-deadline] .task-detail.due { color: var(--deadline-ink); }
-.todo-item::before, .row-sheen {
-  content: "";
+.task-surface, .row-sheen {
   position: absolute;
   z-index: -1;
   inset: .16rem 0;
   border-radius: .72rem;
   pointer-events: none;
 }
-.todo-item::before {
+.task-surface {
+  inset: .3rem max(.45rem, 1.6%);
   opacity: 0;
   border: 1px solid #9af7e363;
   background:
@@ -636,11 +644,11 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
     linear-gradient(112deg, #153a49dc, #132c43a9);
   box-shadow: 0 .65rem 1.4rem #0109137d, inset 0 1px #cdfff936;
 }
-[data-motion] .todo-item::before { transition: opacity 235ms ease, transform 235ms var(--settle); }
-.todo-item:focus-within::before, .todo-item:hover::before { opacity: .82; }
-[data-motion] .todo-item[data-tilted]::before {
+[data-motion] .task-surface { transition: opacity 235ms ease, transform 235ms var(--settle); }
+.todo-item:is(:focus-within, :hover) .task-surface { opacity: .82; }
+[data-motion] .todo-item[data-tilted] .task-surface {
   opacity: 1;
-  transform: perspective(36rem) rotateX(var(--row-tilt-x, 0deg)) rotateY(var(--row-tilt-y, 0deg)) translateZ(12px);
+  transform: perspective(max(58rem, 160vw)) rotateX(var(--row-tilt-x, 0deg)) rotateY(var(--row-tilt-y, 0deg)) translateZ(5px);
 }
 .row-sheen {
   overflow: clip;
@@ -661,7 +669,6 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   min-width: 0;
   min-height: 2.5rem;
   padding: .39rem 0;
-  cursor: pointer;
 }
 .todo-label input {
   position: relative;
