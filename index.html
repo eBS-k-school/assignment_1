@@ -7,16 +7,20 @@
   <link rel="icon" href="image/notebook.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="todo-data.js" defer></script>
+  <script src="scene-motion.js" defer></script>
+  <script src="water-field.js" defer></script>
   <script src="water-gauge.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
+  <canvas id="water-field" class="water-field" aria-hidden="true"></canvas>
+  <div id="scene-effects" class="scene-effects" aria-hidden="true"></div>
   <main class="app">
     <a class="skip-link" href="#todo-heading">タスク一覧へ移動</a>
     <header class="app-header">
       <div class="brand-mark" aria-hidden="true"></div>
-      <h1>水脈<span>ToDo</span></h1>
-      <button type="button" class="motion-toggle" id="motion-toggle" aria-label="水の動き" aria-pressed="false" hidden>動き</button>
+      <span class="app-kind">ToDo</span>
+      <button type="button" class="motion-toggle" id="motion-toggle" aria-label="水面とタスクの演出" aria-pressed="false" hidden>演出</button>
       <details class="backup">
         <summary>バックアップ</summary>
         <div class="backup-panel">
@@ -35,6 +39,7 @@
     <div class="workspace">
       <div class="stage">
         <section class="overview" aria-labelledby="overview-heading">
+          <h1 class="scene-title">水脈</h1>
           <div class="overview-content">
             <h2 id="overview-heading">タスクの進捗</h2>
             <p class="remaining"><span>残り</span><strong id="remaining-count">0</strong><span>件</span></p>
@@ -43,7 +48,6 @@
               <progress id="completion-progress" value="0" max="1"></progress>
             </div>
           </div>
-          <div class="water-current" aria-hidden="true"></div>
           <div class="water-visual" aria-hidden="true">
             <div class="water-vessel">
               <canvas id="water-gauge" width="640" height="640"></canvas>
@@ -181,6 +185,7 @@
 
   <template id="todo-template">
     <li class="todo-item">
+      <span class="row-sheen" aria-hidden="true"></span>
       <label class="todo-label">
         <input type="checkbox" data-action="check">
         <span class="todo-text"></span>

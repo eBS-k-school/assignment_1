@@ -1,16 +1,7 @@
-function createWaterGauge(canvas, percentage, toggle) {
+function createWaterGauge(canvas, percentage, motion) {
   const scene = canvas.closest('.overview');
   const context = canvas.getContext('2d');
   const rippleField = scene.querySelector('.water-ripples');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
-  const preferenceKey = 'class-todo-water-paused';
-  let paused = false;
-  try {
-    paused = localStorage.getItem(preferenceKey) === '1';
-  } catch {
-    // The visual setting can still be changed for this visit.
-  }
-
   let visible = false;
   let flowing = false;
   let frame = 0;
@@ -51,11 +42,7 @@ function createWaterGauge(canvas, percentage, toggle) {
   }
 
   function updateMotion() {
-    const available = !reduced.matches;
-    const enabled = available && !paused;
-    toggle.hidden = !available;
-    toggle.setAttribute('aria-pressed', String(enabled));
-    const next = enabled && visible && !document.hidden;
+    const next = motion.active && visible;
     if (flowing === next) return;
 
     flowing = next;
@@ -110,23 +97,11 @@ function createWaterGauge(canvas, percentage, toggle) {
     surge = 1;
   });
 
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    try {
-      localStorage.setItem(preferenceKey, paused ? '1' : '0');
-    } catch {
-      // The setting still applies for this visit.
-    }
-    updateMotion();
-  });
-
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updateMotion();
   }).observe(scene);
-  document.addEventListener('visibilitychange', updateMotion);
-  reduced.addEventListener('change', updateMotion);
-  updateMotion();
+  motion.subscribe(updateMotion);
 
   return (completed, total) => {
     const next = completed / total;

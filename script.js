@@ -17,7 +17,10 @@ const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const editDialog = byId('edit-dialog');
 const editForm = byId('edit-form');
 const importFile = byId('import-file');
-const updateWaterGauge = createWaterGauge(byId('water-gauge'), byId('water-percent'), byId('motion-toggle'));
+const motion = createMotionSettings(byId('motion-toggle'));
+const waterField = createWaterField(byId('water-field'), motion);
+const taskMotion = createTaskMotion(list, byId('scene-effects'), waterField, motion);
+const updateWaterGauge = createWaterGauge(byId('water-gauge'), byId('water-percent'), motion);
 
 let todos = [];
 let today = localDate();
@@ -51,7 +54,7 @@ function readLatest() {
   }
 }
 
-function updateTasks(change) {
+function updateTasks(change, intent) {
   const latest = readLatest();
   if (!latest) return false;
   const updated = change(latest);
@@ -67,7 +70,7 @@ function updateTasks(change) {
     return false;
   }
   todos = updated;
-  render();
+  render(intent);
   return true;
 }
 
@@ -140,7 +143,8 @@ function listControl(id, action) {
   return row?.querySelector('[data-action="' + action + '"]');
 }
 
-function render() {
+function render(intent) {
+  const effect = taskMotion.capture(intent);
   today = localDate();
   const { counts, matching, categories } = currentView();
   const previousFocus = document.activeElement;
@@ -171,6 +175,7 @@ function render() {
     : 'ToDoはありません。タスクを追加するとここに表示されます。';
 
   if (focusedRow) (listControl(focusedRow.dataset.id, previousFocus.dataset.action) ?? search).focus();
+  taskMotion.play(effect);
 }
 
 function fieldsFrom(formElement) {
@@ -208,7 +213,10 @@ form.addEventListener('submit', event => {
     ? crypto.randomUUID()
     : Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
 
-  if (!updateTasks(latest => [...latest, { id, ...fields, completed: false }])) return;
+  const added = updateTasks(latest => [...latest, { id, ...fields, completed: false }], {
+    type: 'add', id, text: fields.text, origin: input,
+  });
+  if (!added) return;
   form.reset();
   extraFields.open = false;
   input.focus();
@@ -242,7 +250,7 @@ editForm.addEventListener('submit', event => {
   const saved = updateTasks(latest => {
     exists = latest.some(task => task.id === editingTask.id);
     return exists ? latest.map(task => task.id === editingTask.id ? { ...task, ...changes } : task) : null;
-  });
+  }, { type: 'edit', id: editingTask.id });
   if (saved) {
     editDialog.close();
     announce('変更を保存しました。');
@@ -267,7 +275,7 @@ function removeTasks(shouldRemove) {
       else kept.push(task);
     });
     return removed.length ? kept : null;
-  });
+  }, { type: 'remove', removed });
   if (!success) return false;
   removedTasks = removed;
   const message = removed.length + ' 件のタスクを削除しました。';
@@ -291,7 +299,7 @@ byId('undo-button').addEventListener('click', () => {
       if (!ids.has(task.id)) latest.splice(index, 0, task);
     }
     return latest;
-  })) return;
+  }, { type: 'undo', id: restore[0].task.id })) return;
   hideUndo();
   (listControl(restore[0].task.id, 'check') ?? search).focus();
   announce('削除を取り消しました。');
@@ -321,7 +329,7 @@ list.addEventListener('change', event => {
   const completed = check.checked;
   const saved = updateTasks(latest => latest.some(task => task.id === id)
     ? latest.map(task => task.id === id ? { ...task, completed } : task)
-    : null);
+    : null, { type: 'complete', id });
   if (saved) announce(completed ? 'タスクを完了にしました。' : 'タスクを未完了に戻しました。');
   else check.checked = !completed;
 });
@@ -333,17 +341,18 @@ byId('clear-completed').addEventListener('click', () => {
 for (const button of filterButtons) {
   button.addEventListener('click', () => {
     filter = button.dataset.filter;
-    render();
+    render({ type: 'filter', origin: button });
   });
 }
-search.addEventListener('input', render);
-categoryFilter.addEventListener('change', render);
-sortOrder.addEventListener('change', render);
+search.addEventListener('input', () => render({ type: 'search' }));
+for (const control of [categoryFilter, sortOrder]) {
+  control.addEventListener('change', () => render({ type: 'filter', origin: control }));
+}
 byId('reset-filters').addEventListener('click', () => {
   filter = 'all';
   search.value = '';
   categoryFilter.value = '';
-  render();
+  render({ type: 'filter', origin: search });
   search.focus();
 });
 
