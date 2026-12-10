@@ -113,6 +113,7 @@ function addTaskDetail(parent, text, variant, date) {
   badge.textContent = text;
   if (date) badge.dateTime = date;
   parent.append(badge);
+  return badge;
 }
 
 function taskElement(task) {
@@ -120,7 +121,6 @@ function taskElement(task) {
   const deadline = deadlineStatus(task, today);
   item.dataset.id = task.id;
   item.classList.toggle('completed', task.completed);
-  item.classList.toggle('overdue', deadline === 'overdue');
   item.querySelector('[data-action="check"]').checked = task.completed;
   item.querySelector('.todo-text').textContent = task.text;
   item.querySelector('.edit-button').setAttribute('aria-label', '編集：' + task.text);
@@ -129,8 +129,19 @@ function taskElement(task) {
 
   const details = item.querySelector('.todo-meta');
   if (task.dueDate) {
-    const prefix = { overdue: '期限超過', today: '今日の締切' }[deadline] ?? '締切';
-    addTaskDetail(details, prefix + ' ' + task.dueDate.replaceAll('-', '/'), deadline, task.dueDate);
+    const date = '締切 ' + task.dueDate.replaceAll('-', '/');
+    const time = addTaskDetail(details, date, 'due', task.dueDate);
+    const days = (Date.parse(task.dueDate) - Date.parse(today)) / 86_400_000;
+    if (!task.completed && days <= 5) {
+      const urgency = deadline || 'near';
+      const remaining = Math.max(0, days);
+      const hue = days < 0 ? 4 : 29 + remaining * 9;
+      item.dataset.deadline = urgency;
+      item.style.setProperty('--deadline-wash', `hsl(${hue} 87% 57% / ${.34 - remaining * .045})`);
+      item.style.setProperty('--deadline-ink', `hsl(${hue} 94% 83%)`);
+      const hint = { overdue: '期限超過', today: '今日が締切', near: `締切まであと${days}日` }[urgency];
+      time.setAttribute('aria-label', `${date}（${hint}）`);
+    }
   }
   if (task.priority !== 'normal') addTaskDetail(details, '優先度 ' + priorities[task.priority], task.priority);
   if (task.category) addTaskDetail(details, task.category, 'category');

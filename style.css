@@ -59,7 +59,7 @@ button { font-weight: 650; }
 button:hover:not(:disabled), summary:hover { background: #22605256; }
 button:disabled { opacity: .5; cursor: default; }
 
-:where(button, input, select, textarea, summary, a, [tabindex="-1"]):focus-visible {
+:where(button, input, select, textarea, summary, a, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -504,6 +504,21 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   letter-spacing: .065em;
   text-shadow: 0 .22rem .88rem #030e1b8f;
 }
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem .65rem;
+}
+.task-scroll {
+  min-height: 0;
+  max-height: min(62dvh, 37rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6ca5b6 #0b1b2b6e;
+  scroll-padding-block: .7rem;
+}
+.task-scroll:focus-visible { outline-offset: -2px; }
 
 .task-toolbar {
   position: relative;
@@ -591,6 +606,10 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   padding: .68rem .35rem .68rem .58rem;
   border-bottom: 1px solid #94c7d537;
 }
+.todo-item[data-deadline] {
+  background: linear-gradient(104deg, var(--deadline-wash), transparent 76%);
+}
+.todo-item[data-deadline] .task-detail.due { color: var(--deadline-ink); }
 .todo-item::before, .row-sheen {
   content: "";
   position: absolute;
@@ -622,7 +641,6 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   opacity: 0;
   background: linear-gradient(108deg, transparent 8%, #60ebc737, #d6fff179 57%, transparent 93%);
 }
-.todo-item.overdue .todo-text { color: #ffddd6; }
 .todo-item.completed .todo-text { color: var(--muted); text-decoration: line-through; }
 
 .todo-label {
@@ -679,8 +697,7 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   border-radius: 50%;
   background: #83a7b7;
 }
-.task-detail.today { color: #b7fbe5; }
-.task-detail.overdue, .task-detail.high { color: var(--danger); }
+.task-detail.high { color: var(--danger); }
 
 .todo-notes {
   color: var(--muted);
@@ -723,7 +740,6 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
 }
 .undo-strip span { flex: 1 0 8rem; }
 .app:has(.undo-strip:not([hidden])) { padding-bottom: 5.25rem; }
-.list-footer { display: flex; justify-content: flex-end; margin-top: .8rem; }
 
 .empty-state {
   margin-top: .55rem;
@@ -774,17 +790,62 @@ dialog .error { margin: .9rem 0 0; }
   .list-options summary { display: none; }
 }
 
-@media (min-width: 60rem) and (min-height: 48rem) {
-  html { scroll-padding-top: 10rem; }
-  .stage { position: sticky; top: .8rem; z-index: 2; }
+@supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+  [data-motion] .extras { interpolate-size: allow-keywords; }
+  [data-motion] .extras:not([open]) .composer-options { display: grid; }
+  .extras::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+  }
+  .extras[open]::details-content { block-size: auto; opacity: 1; }
+  [data-motion] .extras::details-content {
+    transition: block-size 310ms var(--settle), opacity 250ms ease,
+      content-visibility 310ms allow-discrete;
+  }
+}
+
+@media (min-width: 60rem) and (min-height: 35rem) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: clip;
+    padding-bottom: 1.15rem;
+  }
+  .app:has(.undo-strip:not([hidden])) { padding-bottom: 1.15rem; }
+  .workspace { flex: 1; min-height: 0; align-items: stretch; }
+  .stage { position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .overview { min-height: 0; container-type: size; }
+  .scene-title { font-size: min(clamp(9.5rem, 16.2vw, 20.5rem), 43cqh); }
+  .water-vessel { width: min(32.3rem, 98%, 92cqh); }
+  .tasks { display: flex; flex-direction: column; min-height: 0; }
+  .section-heading, .task-toolbar { flex: none; }
+  .task-scroll {
+    flex: 1;
+    max-height: none;
+    padding-inline-end: .45rem;
+    scrollbar-gutter: stable;
+    overscroll-behavior-y: contain;
+  }
+  .tasks:has(.undo-strip:not([hidden])) .task-scroll { padding-bottom: 4.5rem; }
+  footer { margin-top: .9rem; }
   .composer-options {
     position: absolute;
     inset: auto .35rem calc(100% + .46rem);
     margin: 0;
   }
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    .extras::details-content { block-size: auto; overflow: visible; }
+    [data-motion] .composer-options {
+      transform: translateY(.6rem) scale(.984);
+      transform-origin: bottom center;
+      transition: transform 310ms var(--settle);
+    }
+    [data-motion] .extras[open] .composer-options { transform: translateY(0) scale(1); }
+  }
   .task-toolbar {
-    position: sticky;
-    top: .55rem;
     z-index: 3;
     isolation: isolate;
   }

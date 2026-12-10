@@ -59,6 +59,33 @@ function createWaterField(canvas, motion) {
     }
   }
 
+  function paintBubbles() {
+    const narrow = width < 680;
+    const count = narrow ? 12 : 24;
+    for (let index = 0; index < count; index++) {
+      const rise = (index * .38197 + time * (.042 + index % 5 * .008)) % 1;
+      const center = narrow ? .91 : (index % 3 === 0 ? .48 : .93);
+      const x = width * (center + ((index * 29 % 100) - 50) * (narrow ? .0011 : .00145)) +
+        Math.sin(rise * 7 + index * 1.8) * 9;
+      const y = height * (.95 - rise * .76);
+      const radius = 1.7 + (index * 13 % 17) * .31;
+      const alpha = Math.sin(rise * Math.PI) * (.36 + index % 4 * .11);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#439cb322';
+      ctx.fill();
+      ctx.lineWidth = .8;
+      ctx.strokeStyle = '#8bd3df';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(.5, radius - 1), 3.48, 4.92);
+      ctx.strokeStyle = '#d6fff5';
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function paint() {
     if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
@@ -90,6 +117,7 @@ function createWaterField(canvas, motion) {
       ctx.stroke();
     }
 
+    paintBubbles();
     ctx.globalCompositeOperation = 'screen';
     for (const wave of waves) {
       const progress = (time - wave.start) / 1.65;

@@ -46,25 +46,30 @@ function createMotionSettings(toggle) {
 
 function createTaskMotion(list, layer, field, motion) {
   const easing = 'cubic-bezier(.18,.75,.19,1)';
-  const toolbar = document.querySelector('.task-toolbar');
+  const scroller = list.closest('.task-scroll');
   const animations = new Set();
   const flights = new Map();
   let flightFrame = 0;
   let currentRows = new Map();
   let tiltedRow = null;
 
-  function inView(rect, edge = 0) {
-    return rect.width > 0 && rect.bottom > edge && rect.top < innerHeight &&
+  function inView(rect, top = 0, bottom = innerHeight) {
+    return rect.width > 0 && bottom > top && rect.bottom > top && rect.top < bottom &&
       rect.right > 0 && rect.left < document.documentElement.clientWidth;
+  }
+
+  function visibleWindow() {
+    const rect = scroller.getBoundingClientRect();
+    return [Math.max(0, rect.top), Math.min(innerHeight, rect.bottom)];
   }
 
   function measureRows() {
     const rows = new Map();
-    const edge = Math.max(0, toolbar.getBoundingClientRect().bottom);
+    const [top, bottom] = visibleWindow();
     for (const row of list.children) {
       const rect = row.getBoundingClientRect();
-      if (rect.top > innerHeight + 80) break;
-      if (inView(rect, edge)) rows.set(row.dataset.id, { row, rect });
+      if (rect.top > bottom + 80) break;
+      if (inView(rect, top, bottom)) rows.set(row.dataset.id, { row, rect });
     }
     return rows;
   }
@@ -86,6 +91,7 @@ function createTaskMotion(list, layer, field, motion) {
       rows: measureRows(),
       source: intent?.origin?.getBoundingClientRect(),
       scrollY,
+      listScroll: scroller.scrollTop,
     };
   }
 
@@ -135,13 +141,14 @@ function createTaskMotion(list, layer, field, motion) {
 
   function updateFlights(time) {
     flightFrame = 0;
-    const edge = Math.max(0, toolbar.getBoundingClientRect().bottom);
+    const [top, bottom] = visibleWindow();
     for (const [id, flight] of flights) {
       const row = currentRows.get(id)?.row;
       const end = row?.isConnected ? row.getBoundingClientRect() : null;
       const progress = Math.max(0, Math.min(1, (time - flight.start) / 650));
-      if (!end || !inView(end, edge) || progress >= 1) {
-        if (end && inView(end, edge)) {
+      const visible = end && inView(end, top, bottom);
+      if (!visible || progress >= 1) {
+        if (visible) {
           surfaceRing(end.left + 28, end.top + Math.min(end.height / 2, 29), 1.6);
           glow(row);
         }
@@ -201,7 +208,8 @@ function createTaskMotion(list, layer, field, motion) {
       const previous = rows.get(id);
       if (previous) {
         const dx = previous.rect.left - rect.left;
-        const dy = previous.rect.top - rect.top + snapshot.scrollY - scrollY;
+        const dy = previous.rect.top - rect.top + snapshot.scrollY - scrollY +
+          snapshot.listScroll - scroller.scrollTop;
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
           animate(row, [{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 460, easing });
         }

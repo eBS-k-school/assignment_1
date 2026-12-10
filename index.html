@@ -96,7 +96,10 @@
       <section class="tasks" aria-labelledby="todo-heading">
         <div class="section-heading">
           <h2 id="todo-heading" tabindex="-1">タスク一覧</h2>
-          <span id="result-count" class="secondary-text"></span>
+          <div class="section-actions">
+            <span id="result-count" class="secondary-text"></span>
+            <button type="button" id="clear-completed" class="text-button" disabled>完了済みをすべて削除</button>
+          </div>
         </div>
         <div class="task-toolbar">
           <div class="filters" role="group" aria-label="タスクの状態">
@@ -136,13 +139,12 @@
           <button type="button" id="undo-button">元に戻す</button>
           <button type="button" id="dismiss-undo" aria-label="取り消しの案内を閉じる">閉じる</button>
         </div>
-        <ul id="todo-list" class="todo-list" role="list"></ul>
-        <div id="empty-state" class="empty-state">
-          <p id="empty-message">ToDoはありません。タスクを追加するとここに表示されます。</p>
-          <button id="reset-filters" type="button" hidden>絞り込みを解除</button>
-        </div>
-        <div class="list-footer">
-          <button type="button" id="clear-completed" class="text-button" disabled>完了済みをすべて削除</button>
+        <div class="task-scroll" role="region" aria-label="タスク一覧のスクロール領域" tabindex="0">
+          <ul id="todo-list" class="todo-list" role="list"></ul>
+          <div id="empty-state" class="empty-state">
+            <p id="empty-message">ToDoはありません。タスクを追加するとここに表示されます。</p>
+            <button id="reset-filters" type="button" hidden>絞り込みを解除</button>
+          </div>
         </div>
       </section>
     </div>
