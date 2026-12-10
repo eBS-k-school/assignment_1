@@ -604,10 +604,20 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   column-gap: .7rem;
   min-height: 3.75rem;
   padding: .68rem .35rem .68rem .58rem;
-  border-bottom: 1px solid #94c7d537;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #94c7d533 20%, #94c7d51c 72%, transparent) 1;
 }
-.todo-item[data-deadline] {
-  background: linear-gradient(104deg, var(--deadline-wash), transparent 76%);
+.todo-item[data-deadline]::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -.42rem 0;
+  pointer-events: none;
+  transform: skewY(-2deg);
+  background:
+    radial-gradient(ellipse 40% 15% at 43% 55%, var(--deadline-glint), transparent 98%),
+    radial-gradient(ellipse 36% 28% at 53% 65%, var(--deadline-wash), transparent 98%),
+    radial-gradient(ellipse 47% 54% at 48% 52%, var(--deadline-wash), transparent 98%);
 }
 .todo-item[data-deadline] .task-detail.due { color: var(--deadline-ink); }
 .todo-item::before, .row-sheen {

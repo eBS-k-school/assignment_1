@@ -134,11 +134,12 @@ function taskElement(task) {
     const days = (Date.parse(task.dueDate) - Date.parse(today)) / 86_400_000;
     if (!task.completed && days <= 5) {
       const urgency = deadline || 'near';
-      const remaining = Math.max(0, days);
-      const hue = days < 0 ? 4 : 29 + remaining * 9;
+      const strength = days < 0 ? 1 : (6 - days) / 7;
+      const hue = 216 - Math.round(36 * strength);
       item.dataset.deadline = urgency;
-      item.style.setProperty('--deadline-wash', `hsl(${hue} 87% 57% / ${.34 - remaining * .045})`);
-      item.style.setProperty('--deadline-ink', `hsl(${hue} 94% 83%)`);
+      item.style.setProperty('--deadline-wash', `hsl(${hue} 90% 57% / ${.08 + strength * .32})`);
+      item.style.setProperty('--deadline-glint', `hsl(${hue - 7} 96% 80% / ${.04 + strength * .21})`);
+      item.style.setProperty('--deadline-ink', `hsl(${hue} 88% ${83 + Math.round(10 * strength)}%)`);
       const hint = { overdue: '期限超過', today: '今日が締切', near: `締切まであと${days}日` }[urgency];
       time.setAttribute('aria-label', `${date}（${hint}）`);
     }
