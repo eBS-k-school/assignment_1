@@ -105,7 +105,7 @@ function createTaskMotion(list, layer, field, motion) {
   }
 
   function glow(row, strength = .7) {
-    const shine = row.querySelector('.row-sheen');
+    const shine = row.querySelector('.row-sheen > span');
     if (shine) {
       animate(shine, [
         { opacity: .18, transform: 'translateX(-36%) scaleX(.65)' },

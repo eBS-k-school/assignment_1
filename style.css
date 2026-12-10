@@ -99,6 +99,7 @@ button:disabled { opacity: .5; cursor: default; }
   z-index: 1;
   width: 100%;
   min-height: 100dvh;
+  overflow-x: clip;
   padding: clamp(.9rem, 2.4vw, 2rem) var(--gutter) 2rem;
 }
 
@@ -202,7 +203,6 @@ button:disabled { opacity: .5; cursor: default; }
 .overview {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   min-height: clamp(25rem, 61vh, 41rem);
 }
 
@@ -614,6 +614,11 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   transform: perspective(36rem) rotateX(var(--row-tilt-x, 0deg)) rotateY(var(--row-tilt-y, 0deg)) translateZ(12px);
 }
 .row-sheen {
+  overflow: clip;
+}
+.row-sheen > span {
+  position: absolute;
+  inset: 0;
   opacity: 0;
   background: linear-gradient(108deg, transparent 8%, #60ebc737, #d6fff179 57%, transparent 93%);
 }
