@@ -17,7 +17,7 @@ const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const editDialog = byId('edit-dialog');
 const editForm = byId('edit-form');
 const importFile = byId('import-file');
-const updateWaterGauge = createWaterGauge(byId('water-gauge'), byId('water-percent'));
+const updateWaterGauge = createWaterGauge(byId('water-gauge'), byId('water-percent'), byId('motion-toggle'));
 
 let todos = [];
 let today = localDate();

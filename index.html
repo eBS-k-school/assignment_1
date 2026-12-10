@@ -16,6 +16,7 @@
     <header class="app-header">
       <div class="brand-mark" aria-hidden="true"></div>
       <h1>水脈<span>ToDo</span></h1>
+      <button type="button" class="motion-toggle" id="motion-toggle" aria-label="水の動き" aria-pressed="false" hidden>動き</button>
       <details class="backup">
         <summary>バックアップ</summary>
         <div class="backup-panel">
@@ -42,12 +43,15 @@
               <progress id="completion-progress" value="0" max="1"></progress>
             </div>
           </div>
+          <div class="water-current" aria-hidden="true"></div>
           <div class="water-visual" aria-hidden="true">
             <div class="water-vessel">
               <canvas id="water-gauge" width="640" height="640"></canvas>
               <span id="water-percent">0%</span>
             </div>
           </div>
+          <div class="water-follow" aria-hidden="true"></div>
+          <div class="water-ripples" aria-hidden="true"></div>
         </section>
         <section class="composer" aria-labelledby="create-heading">
           <h2 id="create-heading">タスクを追加</h2>

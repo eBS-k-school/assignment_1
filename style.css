@@ -682,3 +682,187 @@ dialog .error { margin: .9rem 0 0; }
   .filters button[aria-pressed=true] { border: 2px solid Highlight; }
   .todo-list::before { display: none; }
 }
+
+/* The glass, the moving caustics and the task surface share the same light source. */
+.workspace {
+  position: relative;
+  isolation: isolate;
+}
+
+.motion-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .38rem;
+  margin-left: auto;
+  padding-inline: .65rem;
+  border-color: var(--line);
+  background: #102735;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+.motion-toggle:not([hidden]) + .backup { margin-left: 0; }
+.motion-toggle::before {
+  content: "";
+  width: .48rem;
+  height: .48rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.motion-toggle[aria-pressed=true] { color: #baeedf; }
+.motion-toggle[aria-pressed=true]::before {
+  border-color: #aaffec;
+  background: #93f6db;
+  box-shadow: 0 0 .6rem #71edcf9e;
+}
+
+.water-current {
+  position: absolute;
+  z-index: 0;
+  inset: -30% -38% -28% -36%;
+  pointer-events: none;
+  opacity: .64;
+  transform: rotate(-22deg) scale(1.03);
+  background:
+    radial-gradient(ellipse 68% 25% at 51% 54%, transparent 62%, #a7ffec62 68%, #5ba6e97d 70%, transparent 84%),
+    repeating-radial-gradient(ellipse 66% 30% at 60% 50%, #d0fff000 0 17px, #b8fff047 19px, #b8fff000 22px 36px);
+  mask-image: radial-gradient(ellipse 62% 44% at 56% 51%, black 20%, transparent 96%);
+}
+.overview[data-flowing] .water-current { animation: current-drift 7s ease-in-out infinite alternate; }
+.overview[data-flowing] .water-visual {
+  transform: translate3d(var(--water-shift-x, 0px), var(--water-shift-y, 0px), 0);
+  transition: transform 240ms ease-out;
+}
+.overview[data-flowing] .water-visual::before { animation: surface-orbit 5s ease-in-out infinite alternate; }
+.overview[data-flowing] .water-visual::after { animation: surface-orbit 5s -2s ease-in-out infinite alternate-reverse; }
+
+.water-follow, .water-ripples {
+  position: absolute;
+  pointer-events: none;
+}
+.water-follow {
+  z-index: 1;
+  top: var(--water-y, 50%);
+  left: var(--water-x, 50%);
+  width: clamp(7rem, 27vw, 16rem);
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #e3fff595, #73ffe638 18%, #59c0f432 36%, transparent 67%);
+  mix-blend-mode: screen;
+}
+.overview[data-flowing][data-tracking] .water-follow { opacity: 1; }
+.overview[data-flowing] .water-follow { transition: opacity 220ms ease; }
+
+.water-ripples { z-index: 2; inset: 0; }
+.water-ring {
+  position: absolute;
+  width: min(23rem, 85vw);
+  aspect-ratio: 1;
+  border: 1px solid #c8fff3;
+  border-radius: 50%;
+  box-shadow: 0 0 1.25rem #65f2e6bb, inset 0 0 .9rem #b1ffea86;
+  transform: translate(-50%, -50%) scale(.04);
+  animation: water-ripple 1.18s cubic-bezier(.1, .45, .25, 1) both;
+}
+.water-ring::after {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border: 1px solid #bfe8ffcb;
+  border-radius: inherit;
+  box-shadow: 0 0 .6rem #95c3ff80;
+}
+
+.water-ring-rise {
+  width: min(27rem, 90vw);
+  border-color: #a7fbe7;
+  box-shadow: 0 0 1.7rem #67ffd8bb, inset 0 0 .9rem #befff276;
+  animation-duration: 1.42s;
+}
+
+@keyframes current-drift {
+  from { opacity: .35; transform: translate(-7%, 1%) rotate(-26deg) scale(1.08); }
+  to { opacity: .84; transform: translate(7%, -3%) rotate(-12deg) scale(1.16); }
+}
+@keyframes surface-orbit {
+  from { opacity: .55; transform: rotate(-24deg) scale(.93, .8); }
+  to { opacity: 1; transform: rotate(-12deg) scale(1.05, 1.12); }
+}
+@keyframes water-ripple {
+  0% { opacity: .95; transform: translate(-50%, -50%) scale(.04); }
+  58% { opacity: .5; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+}
+
+@media (min-width: 60rem) {
+  .workspace::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3rem 4% auto 11%;
+    height: min(51vw, 33rem);
+    border-radius: 49% 54% 45% 62%;
+    transform: rotate(-10deg) scaleY(.82);
+    background:
+      repeating-radial-gradient(ellipse at 58% 50%, #8afde900 0 17px, #91efe962 18px, #8afde900 21px 39px),
+      radial-gradient(ellipse at 57% 55%, #3bd8c47b, #3a68b252 51%, transparent 75%);
+    mask-image: radial-gradient(ellipse at 55% 50%, black 8%, transparent 69%);
+    pointer-events: none;
+  }
+  .workspace:has(.overview[data-flowing])::before {
+    animation: water-bridge 8s ease-in-out infinite alternate;
+  }
+
+  .tasks {
+    position: relative;
+    isolation: isolate;
+    margin-top: clamp(1.5rem, 4.3vh, 3.5rem);
+  }
+  .tasks::before, .tasks::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .tasks::before {
+    z-index: -1;
+    inset: -1.15rem -1.15rem -.85rem -1.4rem;
+    border: 1px solid #6897a16e;
+    border-top-color: #b0f1e79b;
+    border-radius: .8rem 3.25rem .9rem .9rem;
+    background: linear-gradient(153deg, #183844f5, #102535f3 41%, #0b1c2af8);
+    box-shadow: inset 0 1px #b9fff123, -.8rem 1rem 2.6rem #07121db0;
+  }
+  .tasks::after {
+    z-index: -2;
+    inset: -.4rem -1.55rem -1.25rem -1.03rem;
+    border-radius: .9rem 3.35rem 1rem 1rem;
+    background: linear-gradient(138deg, #3379868e 10%, #1d3d5f 46%, #314862 88%);
+    box-shadow: 0 .8rem 2rem #050f1a66;
+  }
+  .task-toolbar { box-shadow: none; background: #102b38; }
+}
+@keyframes water-bridge {
+  from { opacity: .53; transform: rotate(-13deg) translateY(-.7rem) scaleY(.74); }
+  to { opacity: 1; transform: rotate(-6deg) translateY(.8rem) scaleY(1); }
+}
+
+@media (max-width: 36rem) {
+  .motion-toggle { min-height: 2.35rem; padding-inline: .45rem; font-size: .76rem; }
+  .motion-toggle::before { width: .36rem; height: .36rem; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .overview[data-flowing] .water-current,
+  .overview[data-flowing] .water-visual,
+  .overview[data-flowing] .water-visual::before,
+  .overview[data-flowing] .water-visual::after {
+    animation: none;
+    transition: none;
+  }
+  .workspace:has(.overview[data-flowing])::before { animation: none; }
+  .water-ripples, .water-follow { display: none; }
+}
+@media (forced-colors: active) {
+  .workspace::before, .water-current, .tasks::before, .tasks::after { display: none; }
+}
