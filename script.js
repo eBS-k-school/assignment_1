@@ -139,11 +139,13 @@ function taskElement(task) {
       const urgency = deadline || 'near';
       const strength = days < 0 ? 1 : (6 - days) / 7;
       const hue = 216 - Math.round(36 * strength);
+      const waterHue = `calc(${hue}deg + var(--water-hue, 0deg))`;
+      const glintHue = `calc(${hue - 7}deg + var(--water-hue, 0deg))`;
       item.dataset.deadline = urgency;
-      item.style.setProperty('--deadline-wash', `hsl(${hue} 90% 57% / ${.08 + strength * .32})`);
-      item.style.setProperty('--deadline-glint', `hsl(${hue - 7} 96% 80% / ${.04 + strength * .21})`);
+      item.style.setProperty('--deadline-wash', `hsl(${waterHue} 90% 57% / ${.08 + strength * .32})`);
+      item.style.setProperty('--deadline-glint', `hsl(${glintHue} 96% 80% / ${.04 + strength * .21})`);
       item.style.setProperty('--deadline-tint', `hsl(356 87% 69% / ${.27 * strength ** 2})`);
-      item.style.setProperty('--deadline-ink', `hsl(${hue} 88% ${83 + Math.round(10 * strength)}%)`);
+      item.style.setProperty('--deadline-ink', `hsl(${waterHue} 88% ${83 + Math.round(10 * strength)}%)`);
       const hint = { overdue: '期限超過', today: '今日が締切', near: `締切まであと${days}日` }[urgency];
       time.setAttribute('aria-label', `${date}（${hint}）`);
     }

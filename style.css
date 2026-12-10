@@ -968,9 +968,22 @@ dialog .error { margin: .9rem 0 0; }
   .water-theme-choice { min-height: 2.75rem; }
   .backup summary { padding-inline: .32rem; font-size: .77rem; }
   .workspace { gap: 1rem; }
-  .overview { min-height: clamp(9.55rem, 43vw, 11.2rem); }
-  .scene-title { inset: .02em auto auto .02em; font-size: clamp(4.05rem, 16.8vw, 6rem); }
-  .overview-content { inset: auto auto .55rem 0; width: 43%; }
+  .overview {
+    display: grid;
+    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: space-between;
+    row-gap: .34rem;
+    min-height: clamp(9.55rem, 43vw, 11.2rem);
+    padding-bottom: .55rem;
+  }
+  .scene-title {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    font-size: clamp(4.05rem, 16.8vw, 6rem);
+  }
+  .overview-content { position: relative; inset: auto; grid-area: 2 / 1; width: 100%; }
   .overview h2 { font-size: .71rem; }
   .remaining { gap: 0 .35rem; margin: .21rem 0 .35rem; font-size: .78rem; }
   .remaining strong { font-size: clamp(2.3rem, 9.6vw, 3.2rem); }
