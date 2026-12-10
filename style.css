@@ -28,10 +28,10 @@ body {
   -webkit-user-select: none;
   user-select: none;
   background:
-    radial-gradient(ellipse at 13% 44%, #113744 0%, transparent 48%),
-    radial-gradient(ellipse at 62% 87%, #161e43 0%, transparent 65%),
-    radial-gradient(ellipse at 90% 4%, #132739 0%, transparent 59%),
-    var(--deep);
+    radial-gradient(ellipse at 13% 44%, var(--water-shallow, #113744) 0%, transparent 48%),
+    radial-gradient(ellipse at 62% 87%, var(--water-depth, #161e43) 0%, transparent 65%),
+    radial-gradient(ellipse at 90% 4%, var(--water-horizon, #132739) 0%, transparent 59%),
+    var(--water-floor, var(--deep));
   background-attachment: fixed;
 }
 
@@ -100,6 +100,13 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .water-field { z-index: 0; }
 .scene-effects { z-index: 8; overflow: hidden; }
+
+[data-water-tinted] :is(.water-field, .scene-title, .water-follow, .water-ring, .arrival-ring, .brand-mark),
+[data-water-tinted] .water-visual::before,
+[data-water-tinted] .water-visual::after { filter: hue-rotate(var(--water-hue)); }
+[data-water-tinted] .water-vessel canvas {
+  filter: hue-rotate(var(--water-hue)) drop-shadow(0 1.25rem 1.65rem #010b19d4);
+}
 
 .app {
   position: relative;
@@ -172,6 +179,63 @@ button:disabled { opacity: .5; cursor: default; }
   box-shadow: 0 0 .7rem #71edcfce;
 }
 .motion-toggle:not([hidden]) + .backup { margin-left: 0; }
+
+.water-theme { position: relative; z-index: 6; margin-left: auto; }
+.water-theme summary {
+  padding: .5rem .72rem;
+  border: 1px solid #7ab5c35e;
+  border-radius: 2rem;
+  color: #e3f7f7;
+  background: #091b2d80;
+  font-size: .84rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.water-theme + .motion-toggle, .water-theme ~ .backup { margin-left: 0; }
+.water-theme-panel {
+  position: absolute;
+  inset: calc(100% + .45rem) 0 auto auto;
+  display: grid;
+  gap: .2rem;
+  width: min(12rem, calc(100vw - 1.7rem));
+  min-inline-size: 0;
+  padding: .45rem;
+  margin: 0;
+  border: 1px solid #80b5bd6e;
+  border-radius: .95rem;
+  background: #0d2333f8;
+  box-shadow: 0 .85rem 2.25rem #010812c8;
+}
+.water-theme-choice {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.55rem;
+  padding-inline: .55rem;
+  border-radius: .54rem;
+  color: #edf9f9;
+  cursor: pointer;
+}
+.water-theme-choice:hover, .water-theme-choice:has(:checked) { background: #39828340; }
+.water-theme-choice input[type=radio] {
+  flex: none;
+  width: .96rem;
+  min-height: .96rem;
+  padding: 0;
+  margin: 0;
+}
+.theme-swatch {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #ffffff51;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 24%, #d3fff9, #3bcbe4 42%, #265599);
+}
+[value=jade] + .theme-swatch { background: radial-gradient(circle at 34% 24%, #e2ffde, #67d7a0 42%, #16634e); }
+[value=violet] + .theme-swatch { background: radial-gradient(circle at 34% 24%, #f9ecff, #c394ed 42%, #594b9a); }
+[value=amber] + .theme-swatch { background: radial-gradient(circle at 34% 24%, #ffedc5, #f7bc6e 42%, #a05731); }
+[value=drift] + .theme-swatch { background: conic-gradient(#8acdef, #c691ed, #efb277, #80dca4, #8acdef); }
+.water-theme-paused { padding: .4rem .55rem; color: var(--muted); font-size: .78rem; }
 
 .backup { position: relative; z-index: 5; margin-left: auto; }
 .backup summary, .extras summary, .list-options summary {
@@ -554,7 +618,8 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   background: linear-gradient(143deg, #28938443, #152e4559);
   box-shadow: inset 0 -1px #a5ffe4b0, 0 .4rem .95rem #05101c4d;
 }
-.filters span {
+.today-filter-compact { display: none; }
+.filters [data-count] {
   display: inline-block;
   min-width: 1.35rem;
   padding: 0 .23rem;
@@ -670,6 +735,7 @@ dialog .form-grid, dialog form > label:not(:first-of-type) { margin-top: .7rem; 
   min-height: 2.5rem;
   padding: .39rem 0;
 }
+.task-check { display: contents; }
 .todo-label input {
   position: relative;
   flex: none;
@@ -890,37 +956,59 @@ dialog .error { margin: .9rem 0 0; }
   .water-vessel { width: min(clamp(14rem, 42vw, 24rem), 92%); }
 }
 
-@media (max-width: 36rem) {
+@media (max-width: 36rem), (pointer: coarse) and (max-width: 59.99rem) and (max-height: 38rem) {
   .app { --gutter: .85rem; padding-top: .72rem; }
-  .app-header { margin-bottom: .58rem; }
+  .app-header { position: relative; gap: .35rem; margin-bottom: .4rem; }
   .brand-mark { width: 1.63rem; height: 1.63rem; }
-  .motion-toggle { min-height: 2.3rem; font-size: .76rem; }
-  .backup summary { padding-inline: .35rem; font-size: .79rem; }
-  .workspace { gap: 1.22rem; }
-  .overview { min-height: 11.55rem; }
-  .scene-title { inset: 0 auto auto .02em; font-size: clamp(6rem, 18vw, 7.6rem); }
-  .overview-content { inset: auto auto .55rem 0; width: 41%; }
+  .motion-toggle, .water-theme summary { min-height: 2.55rem; padding-inline: .55rem; font-size: .76rem; }
+  .water-theme { position: static; }
+  .water-theme summary { list-style: none; }
+  .water-theme summary::-webkit-details-marker { display: none; }
+  .water-theme-panel { inset-inline-end: 0; }
+  .water-theme-choice { min-height: 2.75rem; }
+  .backup summary { padding-inline: .32rem; font-size: .77rem; }
+  .workspace { gap: 1rem; }
+  .overview { min-height: clamp(9.55rem, 43vw, 11.2rem); }
+  .scene-title { inset: .02em auto auto .02em; font-size: clamp(4.05rem, 16.8vw, 6rem); }
+  .overview-content { inset: auto auto .55rem 0; width: 43%; }
   .overview h2 { font-size: .71rem; }
   .remaining { gap: 0 .35rem; margin: .21rem 0 .35rem; font-size: .78rem; }
   .remaining strong { font-size: clamp(2.3rem, 9.6vw, 3.2rem); }
   .progress-group label, .secondary-text { font-size: .77rem; }
-  .water-visual { inset: 0 -1% 0 40%; }
-  .water-vessel { width: min(12.2rem, 98%); }
+  .water-visual { inset: 0 -1% 0 43%; }
+  .water-vessel { width: min(12rem, 98%, 43vw); }
   #water-percent { font-size: clamp(1.8rem, 8vw, 2.45rem); }
   .composer { padding: .32rem 0 .35rem; }
-  .composer h2 { min-height: 2.1rem; padding-top: .23rem; font-size: 1rem; }
+  .composer h2 { min-height: 1.8rem; padding-top: .2rem; font-size: .95rem; }
   .composer .extras summary { top: .25rem; inset-inline-end: 0; padding-block: .32rem; }
   .quick-entry { padding: .25rem; }
-  .quick-entry input, .quick-entry button { min-height: 2.57rem; }
+  .quick-entry input, .quick-entry button { min-height: 2.75rem; }
   .quick-entry .add-button { min-width: 4.3rem; }
-  .filters { gap: .22rem; margin-top: .2rem; }
-  .filters button { padding-inline: .37rem; font-size: .79rem; }
-  .filters span { min-width: 1.05rem; padding-inline: .17rem; }
-  .list-controls { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
-  .list-options summary { padding-inline: .15rem; }
-  .todo-item { column-gap: .3rem; padding-inline-end: 0; }
-  .todo-meta, .todo-notes { grid-column: 1 / -1; }
-  .todo-actions button { padding-inline: .36rem; }
+  .section-heading { padding-bottom: .26rem; gap: .22rem .45rem; }
+  .section-heading h2 { font-size: clamp(1.35rem, 4.5vw, 1.7rem); }
+  .section-actions { gap: .2rem .35rem; }
+  .section-actions .text-button { padding-inline: .28rem; font-size: .72rem; }
+  .task-toolbar { padding-bottom: .55rem; }
+  .filters { gap: .18rem; margin: .12rem 0 .38rem; }
+  .filters button { min-height: 2.35rem; padding-inline: .35rem; font-size: .79rem; }
+  .filters [data-count] { min-width: 1.05rem; padding-inline: .17rem; }
+  .today-filter-label { position: absolute; clip-path: inset(50%); }
+  .today-filter-compact { display: inline; }
+  .list-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .35rem; }
+  .list-controls input::placeholder { font-size: .91rem; }
+  .list-options summary { display: list-item; max-width: 42vw; min-height: 2.625rem; padding-inline: .45rem; background: #07162491; }
+  .list-options:not([open]) summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-controls:has(.list-options[open]) > :is(label, .list-options) { grid-column: 1 / -1; }
+  .list-options[open] summary { max-width: none; }
+  .task-scroll { max-height: min(59dvh, 29rem); }
+  .todo-list:has(.todo-item:nth-child(2))::before { inset-inline-start: 1.375rem; }
+  .todo-item { column-gap: .25rem; padding: .36rem 0 .5rem; }
+  .todo-label { gap: .25rem; padding: 0; }
+  .todo-text { padding-block: .6rem; }
+  .task-check { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+  .task-check input { margin: 0; }
+  .todo-meta, .todo-notes { grid-column: 1 / -1; margin-left: 3rem; }
+  .todo-actions button { min-width: 2.75rem; min-height: 2.75rem; padding-inline: .29rem; }
 }
 @media (max-width: 22rem) {
   dialog .form-grid { grid-template-columns: minmax(0, 1fr); }

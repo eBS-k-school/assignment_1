@@ -9,6 +9,7 @@
   <script src="todo-data.js" defer></script>
   <script src="scene-motion.js" defer></script>
   <script src="water-field.js" defer></script>
+  <script src="water-theme.js" defer></script>
   <script src="water-gauge.js" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -20,6 +21,18 @@
     <header class="app-header">
       <div class="brand-mark" aria-hidden="true"></div>
       <span class="app-kind">ToDo</span>
+      <details class="water-theme" id="water-theme">
+        <summary>水の色</summary>
+        <fieldset class="water-theme-panel">
+          <legend class="sr-only">水の配色</legend>
+          <label class="water-theme-choice"><input type="radio" name="water-theme" value="blue" checked><span class="theme-swatch" aria-hidden="true"></span>青</label>
+          <label class="water-theme-choice"><input type="radio" name="water-theme" value="jade"><span class="theme-swatch" aria-hidden="true"></span>翡翠</label>
+          <label class="water-theme-choice"><input type="radio" name="water-theme" value="violet"><span class="theme-swatch" aria-hidden="true"></span>紫</label>
+          <label class="water-theme-choice"><input type="radio" name="water-theme" value="amber"><span class="theme-swatch" aria-hidden="true"></span>琥珀</label>
+          <label class="water-theme-choice"><input type="radio" name="water-theme" value="drift"><span class="theme-swatch" aria-hidden="true"></span>ゆっくり巡る</label>
+          <p class="water-theme-paused" hidden>動きの設定に合わせて停止中です。</p>
+        </fieldset>
+      </details>
       <button type="button" class="motion-toggle" id="motion-toggle" aria-label="水面とタスクの演出" aria-pressed="false" hidden>演出</button>
       <details class="backup">
         <summary>バックアップ</summary>
@@ -105,7 +118,7 @@
           <div class="filters" role="group" aria-label="タスクの状態">
             <button type="button" data-filter="all" aria-pressed="true">すべて</button>
             <button type="button" data-filter="active" aria-pressed="false">未完了</button>
-            <button type="button" data-filter="today" aria-pressed="false">今日の締切 <span data-count="today">0</span></button>
+            <button type="button" data-filter="today" aria-pressed="false"><span class="today-filter-label">今日の締切</span><span class="today-filter-compact" aria-hidden="true">今日</span> <span data-count="today">0</span></button>
             <button type="button" data-filter="overdue" aria-pressed="false">期限超過 <span data-count="overdue">0</span></button>
             <button type="button" data-filter="completed" aria-pressed="false">完了</button>
           </div>
@@ -190,7 +203,7 @@
       <span class="task-surface" aria-hidden="true"></span>
       <span class="row-sheen" aria-hidden="true"><span></span></span>
       <div class="todo-label">
-        <input type="checkbox" data-action="check">
+        <label class="task-check"><input type="checkbox" data-action="check"></label>
         <span class="todo-text"></span>
       </div>
       <div class="todo-meta"></div>
