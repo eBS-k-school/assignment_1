@@ -257,32 +257,49 @@ function createWaterField(canvas, motion, fishToggle, gauge) {
     waves.push({ x, y, strength, start: time });
   }
 
+  function isOpenWater(target, x, y) {
+    if (!(target instanceof Element) || target.closest('button, input, select, textarea, a, summary, label, dialog, .water-theme-panel, .backup-panel, .todo-item, .composer, .task-toolbar, .undo-strip')) return false;
+    if (!overview.contains(target)) return true;
+    const orb = gauge.getBoundingClientRect();
+    const distance = Math.hypot(x - orb.left - orb.width / 2, y - orb.top - orb.height / 2);
+    // The opaque sphere occupies 130 units of the gauge's 320-unit drawing area.
+    return distance >= orb.width * (130 / 320);
+  }
+
   fishToggle.addEventListener('change', () => {
     try {
       localStorage.setItem(fishStorageKey, String(fishToggle.checked));
     } catch {
       // The current setting still applies when storage is unavailable.
     }
+    schools.setPointer();
     paint();
   });
 
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', event => {
     if (!motion.active || !width || !height || event.pointerType === 'touch') return;
-    aimX = event.clientX / width;
-    aimY = event.clientY / height;
+    const { clientX: x, clientY: y } = event;
+    aimX = x / width;
+    aimY = y / height;
+    if (event.pointerType === 'mouse' && event.isPrimary && !event.buttons && fishToggle.checked && isOpenWater(event.target, x, y)) {
+      schools.setPointer(x, y);
+    } else {
+      schools.setPointer();
+    }
   }, { passive: true });
+  window.addEventListener('pointerout', event => {
+    if (!event.relatedTarget) schools.setPointer();
+  }, { passive: true });
+  window.addEventListener('blur', () => schools.setPointer());
   overview.addEventListener('pointerdown', event => {
     if (event.isPrimary && event.button === 0) impulse(event.clientX, event.clientY, .85);
   });
   window.addEventListener('pointerdown', event => {
+    schools.setPointer();
     if (!motion.active || !fishToggle.checked || !width || !height || !event.isPrimary || event.button !== 0) return;
     const { clientX: x, clientY: y, target } = event;
-    if (target.closest('button, input, select, textarea, a, summary, label, dialog, .water-theme-panel, .backup-panel, .todo-item, .composer, .task-toolbar, .undo-strip')) return;
-    const orb = gauge.getBoundingClientRect();
-    const orbDistance = Math.hypot(x - orb.left - orb.width / 2, y - orb.top - orb.height / 2);
-    // The opaque sphere occupies 130 units of the gauge's 320-unit drawing area.
-    if (orbDistance < orb.width * (130 / 320)) return;
+    if (!isOpenWater(target, x, y)) return;
     const hit = schools.scatter(x, y, event.pointerType === 'touch' ? 32 : 24);
     if (hit && !overview.contains(target)) impulse(x, y, .55);
   }, { passive: true });
@@ -296,6 +313,7 @@ function createWaterField(canvas, motion, fishToggle, gauge) {
       frame = requestAnimationFrame(tick);
     } else {
       waves.length = 0;
+      schools.setPointer();
       paint();
     }
   });
