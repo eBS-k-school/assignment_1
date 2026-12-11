@@ -69,7 +69,6 @@ function createFishSchools() {
   const revolution = Math.PI * 2;
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const alarmDuration = .72;
-  const bandCount = 13;
   const pointer = { x: 0, y: 0, active: false, strength: 0 };
   const schools = [
     {
@@ -85,8 +84,7 @@ function createFishSchools() {
       forkStart: .16, forkEnd: .49, ink: '#a8e8e3', opacity: .82,
     },
   ].map(school => ({
-    ...school, fish: [], alarms: [], bands: Array.from({ length: bandCount * 2 }, () => ({})),
-    guide: {}, ahead: {},
+    ...school, fish: [], alarms: [], guides: [{}, {}, {}], ahead: {}, divided: false,
   }));
   const foreground = schools[1];
   let width = 0;
@@ -94,40 +92,34 @@ function createFishSchools() {
   let time = 0;
   let pending = 0;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const mix = (a, b, fraction) => a + (b - a) * fraction;
+  const turnBetween = (from, to) => (to - from + Math.PI + revolution) % revolution - Math.PI;
 
-  function updateBands(school) {
-    for (let band = 0; band < bandCount; band++) {
-      const station = school.distance + (band / (bandCount - 1) - .5) * school.span;
-      for (let lane = 0; lane < 2; lane++) {
-        const side = lane * 2 - 1;
-        const center = school.bands[band * 2 + lane];
-        school.route.sample(station, side, center);
-        school.route.sample(station + school.speed * .12, side, school.ahead);
-        const vx = (school.ahead.x - center.x) / .12;
-        const vy = (school.ahead.y - center.y) / .12;
-        center.speed = Math.max(.01, Math.hypot(vx, vy));
-        center.ux = vx / center.speed;
-        center.uy = vy / center.speed;
-      }
+  function updateGuides(school, reset = false) {
+    for (let i = 0; i < school.guides.length; i++) {
+      const guide = school.guides[i];
+      school.route.sample(school.distance, i - 1, guide);
+      school.route.sample(school.distance + school.speed * .15, i - 1, school.ahead);
+      guide.vx = (school.ahead.x - guide.x) / .15;
+      guide.vy = (school.ahead.y - guide.y) / .15;
+      const angle = Math.atan2(guide.vy, guide.vx);
+      const rotation = reset ? 0 : clamp(turnBetween(guide.angle, angle) / tick, -1.4, 1.4);
+      guide.rotation = reset ? 0 : guide.rotation + (rotation - guide.rotation) * .12;
+      guide.angle = angle;
+      guide.ux = Math.cos(angle);
+      guide.uy = Math.sin(angle);
     }
   }
 
-  function fishGuide(school, fish) {
-    const { bands, guide } = school;
-    const start = bands[fish.band];
-    const end = bands[fish.band + 2];
-    const t = fish.fraction;
-    const ux = mix(start.ux, end.ux, t);
-    const uy = mix(start.uy, end.uy, t);
-    const length = Math.max(.01, Math.hypot(ux, uy));
-    guide.x = mix(start.x, end.x, t);
-    guide.y = mix(start.y, end.y, t);
-    guide.speed = mix(start.speed, end.speed, t);
-    guide.fork = mix(start.fork, end.fork, t);
-    guide.ux = ux / length;
-    guide.uy = uy / length;
-    return guide;
+  function chooseBranches(school) {
+    const current = school.guides[1];
+    const dividing = current.fork > .018;
+    if (dividing && !school.divided) {
+      // Let the fish already on either side flow into the corresponding branch.
+      const ordered = [...school.fish].sort((a, b) =>
+        (a.y - b.y) * current.ux - (a.x - b.x) * current.uy);
+      ordered.forEach((fish, index) => { fish.lane = index < ordered.length / 2 ? 0 : 2; });
+    }
+    school.divided = dividing;
   }
 
   function measure(nextWidth, nextHeight) {
@@ -148,18 +140,18 @@ function createFishSchools() {
       );
       school.distance = phase * school.route.length;
       school.speed = cruise * school.pace;
-      school.span = Math.min(550, width * .30 + height * .105) * (school.front ? 1 : 1.11);
+      school.halfLength = clamp(width * .092 + height * .025, 68, 166);
+      school.halfWidth = school.halfLength * (school.front ? .57 : .48);
       school.spacing = spacing;
       school.sight = (school.front ? 47 : 43) * spacing;
-      school.separation = (school.front ? 13 : 10.5) * spacing;
+      school.separation = (school.front ? 21 : 18) * spacing;
       school.columns = Math.max(1, Math.ceil(width / school.sight));
       school.rows = Math.max(1, Math.ceil(height / school.sight));
       school.heads = new Int32Array(school.columns * school.rows);
       const count = mobile ? school.compactCount : school.count;
-      const streamWidth = (school.front ? 47 : 37) * (mobile ? .72 : 1);
       school.fish.length = Math.min(school.fish.length, count);
       school.next = new Int32Array(count);
-      updateBands(school);
+      updateGuides(school, true);
 
       for (const fish of school.fish) {
         fish.x *= width / oldWidth;
@@ -169,20 +161,17 @@ function createFishSchools() {
       }
       for (let i = school.fish.length; i < count; i++) {
         const direction = i * goldenAngle;
-        const lane = i % 2;
-        const progress = (Math.floor(i / 2) * .618034 + lane * .007) % 1;
-        const station = progress * (bandCount - 1);
-        const band = Math.floor(station) * 2 + lane;
-        const fraction = station % 1;
-        const guide = fishGuide(school, { band, fraction });
-        const envelope = .62 + .47 * Math.sin(Math.PI * progress);
-        const spread = Math.sin(direction) * streamWidth * envelope * spacing;
-        const x = guide.x - guide.uy * spread;
-        const y = guide.y + guide.ux * spread;
-        const turn = Math.atan2(guide.uy, guide.ux) + Math.sin(direction * 2) * .21;
-        const speed = guide.speed * (.88 + (i % 11) * .024);
+        const lane = i % 2 ? 2 : 0;
+        const guide = school.guides[school.divided ? lane : 1];
+        const radius = Math.sqrt((i + .35) / count);
+        const along = Math.cos(direction) * radius * school.halfLength;
+        const across = Math.sin(direction) * radius * school.halfWidth;
+        const x = guide.x + guide.ux * along - guide.uy * across;
+        const y = guide.y + guide.uy * along + guide.ux * across;
+        const turn = guide.angle + Math.sin(direction * 2) * .21;
+        const speed = school.speed * (.88 + (i % 11) * .024);
         school.fish.push({
-          band, fraction, direction, lateral: spread * .82, x, y, oldX: x, oldY: y, angle: turn, turn: 0,
+          lane, direction, x, y, oldX: x, oldY: y, angle: turn, turn: 0,
           vx: Math.cos(turn) * speed, vy: Math.sin(turn) * speed,
           tail: direction, tailStep: 0,
           size: .29 + (i * 7 % 13) * .011,
@@ -194,7 +183,8 @@ function createFishSchools() {
   }
 
   function findNeighbors(school) {
-    const { fish, heads, next, columns, rows, sight, separation, bands } = school;
+    const { fish, heads, next, columns, rows, sight, separation, guides } = school;
+    const crossBranchWeight = 1 - .86 * guides[1].fork;
     const sightSquared = sight ** 2;
     const separationSquared = separation ** 2;
     heads.fill(-1);
@@ -222,9 +212,8 @@ function createFishSchools() {
             const dy = b.y - a.y;
             const d2 = dx * dx + dy * dy;
             if (d2 >= sightSquared) continue;
-            const sameStream = a.band % 2 === b.band % 2;
-            const social = sameStream ? 1 : 1 - .88 * Math.max(bands[a.band].fork, bands[b.band].fork);
-            const weight = (1 - d2 / sightSquared) * social;
+            const share = a.lane === b.lane ? 1 : crossBranchWeight;
+            const weight = (1 - d2 / sightSquared) * share;
             const alignX = (b.vx - a.vx) * weight;
             const alignY = (b.vy - a.vy) * weight;
             a.neighbors += weight;
@@ -233,11 +222,6 @@ function createFishSchools() {
             a.alignmentY += alignY;
             b.alignmentX -= alignX;
             b.alignmentY -= alignY;
-            a.cohesionX += dx * weight;
-            a.cohesionY += dy * weight;
-            b.cohesionX -= dx * weight;
-            b.cohesionY -= dy * weight;
-
             if (d2 < separationSquared) {
               const distance = Math.sqrt(d2);
               const force = (1 - distance / separation) ** 2;
@@ -247,6 +231,11 @@ function createFishSchools() {
               a.separationY -= separateY;
               b.separationX += separateX;
               b.separationY += separateY;
+            } else {
+              a.cohesionX += dx * weight;
+              a.cohesionY += dy * weight;
+              b.cohesionX -= dx * weight;
+              b.cohesionY -= dy * weight;
             }
           }
         }
@@ -262,21 +251,29 @@ function createFishSchools() {
 
   function swim(school) {
     school.distance = (school.distance + school.speed * tick) % school.route.length;
-    updateBands(school);
+    updateGuides(school);
+    chooseBranches(school);
     findNeighbors(school);
     const { spacing, alarms, speed } = school;
     while (alarms.length && time - alarms[0].start >= alarmDuration) alarms.shift();
 
     for (const fish of school.fish) {
-      const guide = fishGuide(school, fish);
+      const guide = school.guides[school.divided ? fish.lane : 1];
       const { ux, uy } = guide;
-      const dx = guide.x - fish.x;
-      const dy = guide.y - fish.y;
+      const dx = fish.x - guide.x;
+      const dy = fish.y - guide.y;
       const along = dx * ux + dy * uy;
-      const across = dy * ux - dx * uy + fish.lateral;
-      // Each section follows the current loosely so that local neighbors shape the stream.
-      const forward = guide.speed + clamp(along * 1.6, -speed * .54, speed * .54);
-      const sideways = clamp(across * (1.35 + guide.fork * .38), -speed * .95, speed * .95);
+      const across = dy * ux - dx * uy;
+      const length = school.halfLength * (1 - guide.fork * .28);
+      const breadth = school.halfWidth * (1 - guide.fork * .13);
+      const distanceFromCore = Math.hypot(along / length, across / breadth);
+      // Correct drift beyond a broad zone. Fish inside it can exchange places freely.
+      const pressure = distanceFromCore > .78 ? 1 - .78 / distanceFromCore : 0;
+      const correctionX = -along * pressure * 1.8;
+      const correctionY = -across * pressure * (2.05 + guide.fork * .55);
+      const preferredSpeed = Math.sin(fish.direction * 2.12 + time * .92) * speed * .105;
+      const flowX = guide.vx + ux * (correctionX + preferredSpeed) - uy * correctionY - dy * guide.rotation * .65;
+      const flowY = guide.vy + uy * (correctionX + preferredSpeed) + ux * correctionY + dx * guide.rotation * .65;
 
       let escapeX = 0;
       let escapeY = 0;
@@ -302,22 +299,22 @@ function createFishSchools() {
         const radius = clamp(width * .088, 85, 122);
         hover = Math.max(0, 1 - distance / radius) ** 2 * pointer.strength;
         const side = clamp((hy * ux - hx * uy) / 16, -1, 1);
-        const turn = hover * 450 * (side || (fish.band % 2 ? 1 : -1));
+        const turn = hover * 450 * (side || (fish.lane ? 1 : -1));
         escapeX -= uy * turn;
         escapeY += ux * turn;
       }
 
       const social = (1 - Math.max(alarmLevel * .83, hover * .5)) / Math.max(1, fish.neighbors);
-      const wander = Math.sin(time * 2.1 + fish.direction) * 25 * spacing;
-      const steer = 2.8 - alarmLevel * 1.55;
-      const ax = fish.separationX * 195 + (fish.alignmentX * .88 + fish.cohesionX * .65) * social +
-        (ux * forward - uy * (sideways + wander) - fish.vx) * steer + edge(fish.x, fish.vx, width) + escapeX;
-      const ay = fish.separationY * 195 + (fish.alignmentY * .88 + fish.cohesionY * .65) * social +
-        (uy * forward + ux * (sideways + wander) - fish.vy) * steer + edge(fish.y, fish.vy, height) + escapeY;
+      const wander = Math.sin(time * 2.1 + fish.direction) * 29 * spacing;
+      const steer = 2.65 - alarmLevel * 1.43;
+      const ax = fish.separationX * 270 + (fish.alignmentX * 1.1 + fish.cohesionX * .45) * social +
+        (flowX - uy * wander - fish.vx) * steer + edge(fish.x, fish.vx, width) + escapeX;
+      const ay = fish.separationY * 270 + (fish.alignmentY * 1.1 + fish.cohesionY * .45) * social +
+        (flowY + ux * wander - fish.vy) * steer + edge(fish.y, fish.vy, height) + escapeY;
 
       const vx = fish.vx + ax * tick;
       const vy = fish.vy + ay * tick;
-      const turn = (Math.atan2(vy, vx) - fish.angle + Math.PI + revolution) % revolution - Math.PI;
+      const turn = turnBetween(fish.angle, Math.atan2(vy, vx));
       const maxTurn = (4.25 + alarmLevel * 4) * tick;
       const pace = clamp(Math.hypot(vx, vy), speed * .38, speed * 1.65 + alarmLevel * 74);
       fish.turn = clamp(turn, -maxTurn, maxTurn);
