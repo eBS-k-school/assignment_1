@@ -184,7 +184,7 @@ function createWaterField(canvas, motion, fishToggle, gauge) {
     ctx.fillRect(0, 0, width, height);
 
     if (fishToggle.checked) {
-      schools.update(width, height, time, delta);
+      schools.update(width, height, delta);
       schools.draw(ctx, false);
     }
 
